@@ -9,18 +9,9 @@ function nb_to_md(nbfile, mdfile; label = "tutorial")
             if cell["cell_type"] == "markdown"
                 println(io, src, "\n")
             elseif cell["cell_type"] == "code"
-                lines = split(src, '\n')
-                if startswith(src, "#nooutput")
-                    ## drop the marker line, run the code, suppress the output
-                    println(io, "```@example ", label)
-                    println(io, join(lines[2:end], '\n'))
-                    println(io, "nothing #hide")
-                    println(io, "```\n")
-                else
-                    println(io, "```@example ", label)
-                    println(io, src)
-                    println(io, "```\n")
-                end
+                println(io, "```@example ", label)
+                println(io, src)
+                println(io, "```\n")
             end
         end
     end
