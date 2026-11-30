@@ -31,9 +31,19 @@ $$
 W_{\sigma \sigma'} = \bra{\sigma}W\ket{\sigma'} = \begin{pmatrix} \mathrm{e}^{\beta} & \mathrm{e}^{-\beta} \\ \mathrm{e}^{-\beta} & \mathrm{e}^{\beta} \end{pmatrix}
 $$
 
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/boltzmann_light.svg" alt="figures/boltzmann.svg" width="80%">
+<img class="docs-dark-only" src="figures/boltzmann.svg" alt="figures/boltzmann.svg" width="80%">
+```
+
 Here, the first matrix index corresponds to $\ket{\sigma = +1}$ and the second index is $\ket{\sigma = -1}$. The partition function can now be expressed as the contraction of the tensor network shown below:
 
-***TODO: FIG***
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/partition_function1_light.svg" alt="figures/partition_function1.svg" width="80%">
+<img class="docs-dark-only" src="figures/partition_function1.svg" alt="figures/partition_function1.svg" width="80%">
+```
 
 ### Character Expansion
 
@@ -45,7 +55,11 @@ $$
 
 This is called a **character expansion**. The resulting tensor network is:
 
-***TODO: FIG***
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/partition_function12_light.svg" alt="figures/partition_function12.svg" width="80%">
+<img class="docs-dark-only" src="figures/partition_function12.svg" alt="figures/partition_function12.svg" width="80%">
+```
 
 In the case of the Ising model, the factorization is given by:
 
@@ -59,7 +73,19 @@ $$
 T_{ldur} = \sum_\sigma M_{l \sigma}^\mathrm{T} M_{d \sigma}^\mathrm{T} M_{\sigma u} M_{\sigma r}
 $$
 
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/four_m_to_t_light.svg" alt="figures/four_m_to_t.svg" width="80%">
+<img class="docs-dark-only" src="figures/four_m_to_t.svg" alt="figures/four_m_to_t.svg" width="80%">
+```
+
 The resulting tensor network is made out of tensors $T^{(x)}$ situated at the vertices. Due to translation symmetry, we only need to store one tensor because it is the same everywhere.
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/partition_function123_light.svg" alt="figures/partition_function123.svg" width="80%">
+<img class="docs-dark-only" src="figures/partition_function123.svg" alt="figures/partition_function123.svg" width="80%">
+```
 
 !!! note "Legs convention"
     We employ the same convention as in TNRKit where legs are ordered as follows: left ($l$), down ($d$), up ($u$), right ($r$). In practice, $T$ is defined as a `TensorMap` from $\mathbb{C}_u \otimes \mathbb{C}_r \rightarrow \mathbb{C}_l \otimes \mathbb{C}_d$.
@@ -104,7 +130,11 @@ TNRKit.classical_ising(Trivial, β) # no symmetry
 
 In general, there exists no closed-form solution of the partition function (the 2D Ising model is an [exception](https://en.wikipedia.org/wiki/Square_lattice_Ising_model)). For a $1 \times 1$ torus, $Z$ is equal to the trace of the initial tensor $\mathrm{Tr}[T] = \sum_{a, b} T_{abba}$. This corresponds to gluing the horizontal and vertical legs respectively:
 
-***TODO: FIG***
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/1x1_light.svg" alt="figures/1x1.svg" width="80%">
+<img class="docs-dark-only" src="figures/1x1.svg" alt="figures/1x1.svg" width="80%">
+```
 
 In order to probe larger system sizes, for example an $L \times L$ torus, we would have to patch $L^2$ tensors together (see Figure above). However, calculating the partition function of this system is computationally infeasible. Not only would we have to contract $L^2$ tensors with four legs of dimension $d$ each, but the dimension of the resulting tensor would be $d^{4L}$. The question is then, how can we approximate this resulting tensor?
 
@@ -123,7 +153,11 @@ $$
 
 This is shown in the Figure below:
 
-***TODO: FIG***
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/svd12_light.svg" alt="figures/svd12.svg" width="80%">
+<img class="docs-dark-only" src="figures/svd12.svg" alt="figures/svd12.svg" width="80%">
+```
 
 The **truncation** to the largest $\chi \leq d^2$ singular values is exactly the coarse graining step: the unimportant information is discarded, while the important part is kept.
 
@@ -134,13 +168,23 @@ The **truncation** to the largest $\chi \leq d^2$ singular values is exactly the
 
 After performing the truncated SVDs, one can recognize plaquettes of four tensors forming in the tensor network:
 
-***TODO: FIG***
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/trg_step_light.svg" alt="figures/trg_step.svg" width="80%">
+<img class="docs-dark-only" src="figures/trg_step.svg" alt="figures/trg_step.svg" width="80%">
+```
 
 Contracting these plaquettes gives rise to a new square tensor network of four-leg tensors $T'$, rotated by 45 degrees. The new tensors have dimension $\chi^4$ and are given by:
 
 $$
 T'_{ldur} = \sum_{\alpha \beta \gamma \delta} D_{d \alpha \delta} B_{l \beta \alpha} C_{\beta \gamma u} A_{\gamma \delta r}
 $$
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="figures/abcd_to_t_light.svg" alt="figures/abcd_to_t.svg" width="80%">
+<img class="docs-dark-only" src="figures/abcd_to_t.svg" alt="figures/abcd_to_t.svg" width="80%">
+```
 
 Notice that the resulting tensor network also **contains half as many tensors**, thus one coarse grained tensor $T'$ represents two original lattice sites. This is exactly what we were after, a tensor for a larger system but with limited dimension! After $K$ iterations, we are left with a single tensor which represents a lattice of size $2^{K/2} \times 2^{K/2}$. Taking the trace, we have calculated the partition function for that system. The computational cost of the Levin-Nave TRG algorithm scales as $\mathcal{O}(\chi^6)$.
 
