@@ -1,12 +1,12 @@
 # Intro to TNR: Levin-Nave Tensor Renormalization Group
 
-[TNRKit.jl](https://github.com/QuantumKitHub/TNRKit.jl) is a Julia package that aims to implement as many **tensor network renormalization (TNR)** schemes as possible. It provides a symmetry-aware framework for constructing tensor network representations of partition functions and coarse graining them using methods such as **TRG**, **HOTRG**, and **LoopTNR**. TNRKit is built on top of the [TensorKit.jl](https://github.com/QuantumKitHub/TensorKit.jl) package, where symmetries (like $\mathbb{Z}_N$, $\mathsf{U}(1)$, fermion parity...) can be exploited for computational speed, stability, and memory reduction. Several models like the classical Ising model, clock model, XY model, six vertex model and many more are included. Moreover, you can [build your own (1+1)D quantum model](@ref trg-custom-models) as well!
+[TNRKit.jl](https://github.com/QuantumKitHub/TNRKit.jl) is a Julia package that aims to implement as many **tensor network renormalization (TNR)** schemes as possible. It provides a symmetry-aware framework for constructing tensor network representations of partition functions and coarse graining them using methods such as **TRG**, **HOTRG**, and **LoopTNR**. TNRKit is built on top of the [TensorKit.jl](https://github.com/QuantumKitHub/TensorKit.jl) package, where symmetries (like $\mathbb{Z}_N$, $\mathsf{U}(1)$, fermion parity...) can be exploited for computational speed, stability, and memory reduction. Several models like the classical Ising model, clock model, XY model, six vertex model and many more are included. Moreover, you can [build your own (1+1)D quantum model](@ref custom-models) as well!
 
 In this tutorial, we provide an introduction to TNRKit by building the simplest TNR scheme, the Levin-Nave **Tensor Renormalization Group (TRG)**. Taking the 2D classical Ising model as an example, we implement the scheme from scratch using TensorKit, and compare to the TNRKit interface. In going through this first example, we assume the reader is familiar with tensor networks, but no prior knowledge about TNR is required as we aim to keep this discussion as beginner-friendly as possible. That said, it is a good idea to read the original paper:
 
 > V. Vanthilt, A. Naravane, C. Meng and A. Ueda, A practical introduction to tensor network renormalization with TNRKit, SciPost Phys. Codebases 77 (2026), [doi:10.21468/SciPostPhysCodeb.77](https://scipost.org/10.21468/SciPostPhysCodeb.77).
 
-To keep this tutorial intuitive and simple, we restrict ourselves to the basic functionality of TNRKit. A more in-depth elaboration can be found in the [Advanced](@ref trg-advanced) section at the end of this tutorial, the subsequent tutorials, or the [documentation](https://quantumkithub.github.io/TNRKit.jl/stable/).
+To keep this tutorial intuitive and simple, we restrict ourselves to the basic functionality of TNRKit. A more in-depth elaboration can be found in the [Advanced](@ref trg-character-expansion) section at the end of this tutorial, the subsequent tutorials, or the [documentation](https://quantumkithub.github.io/TNRKit.jl/stable/).
 
 ```@example trg
 using TensorKit
@@ -309,9 +309,7 @@ TNRKit.free_energy(data, β)
 !!! note
     The third argument of the `run!` function is of the type `stopcrit`, which is a functor that returns `false` on the last iteration. Built-in criterions are `maxiter(n)` which is `false` when `steps >= n`, or `convcrit(Δ, f)` which is `false` when `Δ >= f(steps, data)`. These can also be combined into multiple criteria with the `&` operator. Furthermore, the `run!` function has optional arguments to specify the `Finalizer`, whether or not to finalize the initial tensor with `finalize_beginning`, and a `verbosity` argument.
 
-## [Advanced](@id trg-advanced)
-
-### [Character Expansion](@id trg-character-expansion)
+## [Advanced: Character Expansion](@id trg-character-expansion)
 
 When the energy or action possesses a group symmetry $G$, the most systematic route to building a tensor network is using the character expansion. The Boltzmann weight is $\mathrm{e}^{-S_\mathrm{link}(g)}$, where $g \in G$ connects two lattice variables as $\ket{\sigma_{x + \hat{\mu}}} = g \ket{\sigma}$. Since this is a [class function](https://en.wikipedia.org/wiki/Class_function), it can be expanded in the **characters of irreps** $\chi_\Gamma(g)$:
 
@@ -346,6 +344,4 @@ Notice that this is just a **discrete Fourier transform**. Inserting the expansi
 $$
 \sum_{\sigma_x = 0}^{N-1} \mathrm{e}^{2\pi i \sigma_x (q_{x, \hat{1}} + q_{x, \hat{2}} - q_{x - \hat{1}, \hat{1}} - q_{x - \hat{2}, \hat{2}}) / N} = N \delta_{(q_{x, \hat{1}} + q_{x, \hat{2}} - q_{x - \hat{1}, \hat{1}} - q_{x - \hat{2}, \hat{2}}) \mod N, 0}
 $$
-
-### [Custom Models](@id trg-custom-models)
 

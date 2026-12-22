@@ -15,6 +15,27 @@ function dual_images(src)
 end
 
 
+"""
+    code_block(src, label)
+
+Turn a notebook code cell into a Documenter block. The first line of the cell can be a marker:
+- `# setup`: run the cell but hide it (`@setup` block)
+- `# norun`: show the cell but don't run it (plain `julia` block), e.g. for expensive computations
+Without a marker, the cell is shown and run (`@example` block). The marker line itself is dropped.
+"""
+function code_block(src, label)
+    first_line, rest = occursin('\n', src) ? split(src, '\n'; limit = 2) : (src, "")
+    marker = strip(first_line)
+    if marker == "# setup"
+        return "```@setup $label\n$rest\n```"
+    elseif marker == "# norun"
+        return "```julia\n$rest\n```"
+    else
+        return "```@example $label\n$src\n```"
+    end
+end
+
+
 function nb_to_md(nbfile, mdfile; label = "tutorial")
     nb = JSON.parsefile(nbfile)
     open(mdfile, "w") do io
@@ -24,9 +45,7 @@ function nb_to_md(nbfile, mdfile; label = "tutorial")
             if cell["cell_type"] == "markdown"
                 println(io, dual_images(src), "\n")
             elseif cell["cell_type"] == "code"
-                println(io, "```@example ", label)
-                println(io, src)
-                println(io, "```\n")
+                println(io, code_block(src, label), "\n")
             end
         end
     end
