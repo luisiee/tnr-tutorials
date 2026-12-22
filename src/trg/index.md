@@ -33,16 +33,18 @@ $$
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/boltzmann_light.svg" alt="figures/boltzmann.svg" width="80%">
-<img class="docs-dark-only" src="figures/boltzmann.svg" alt="figures/boltzmann.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/boltzmann_light.svg" alt="boltzmann.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/boltzmann.svg" alt="boltzmann.svg" width="80%">
+</div>
 ```
 
 Here, the first matrix index corresponds to $\ket{\sigma = +1}$ and the second index is $\ket{\sigma = -1}$. The partition function can now be expressed as the contraction of the tensor network shown below:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/partition_function1_light.svg" alt="figures/partition_function1.svg" width="80%">
-<img class="docs-dark-only" src="figures/partition_function1.svg" alt="figures/partition_function1.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function1_light.svg" alt="partition_function1.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/partition_function1.svg" alt="partition_function1.svg" width="80%">
+</div>
 ```
 
 ### Character Expansion
@@ -57,8 +59,9 @@ This is called a **character expansion**. The resulting tensor network is:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/partition_function12_light.svg" alt="figures/partition_function12.svg" width="80%">
-<img class="docs-dark-only" src="figures/partition_function12.svg" alt="figures/partition_function12.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function12_light.svg" alt="partition_function12.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/partition_function12.svg" alt="partition_function12.svg" width="80%">
+</div>
 ```
 
 In the case of the Ising model, the factorization is given by:
@@ -75,22 +78,24 @@ $$
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/four_m_to_t_light.svg" alt="figures/four_m_to_t.svg" width="80%">
-<img class="docs-dark-only" src="figures/four_m_to_t.svg" alt="figures/four_m_to_t.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/four_m_to_t_light.svg" alt="four_m_to_t.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/four_m_to_t.svg" alt="four_m_to_t.svg" width="80%">
+</div>
 ```
 
 The resulting tensor network is made out of tensors $T^{(x)}$ situated at the vertices. Due to translation symmetry, we only need to store one tensor because it is the same everywhere.
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/partition_function123_light.svg" alt="figures/partition_function123.svg" width="80%">
-<img class="docs-dark-only" src="figures/partition_function123.svg" alt="figures/partition_function123.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function123_light.svg" alt="partition_function123.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/partition_function123.svg" alt="partition_function123.svg" width="80%">
+</div>
 ```
 
 !!! note "Legs convention"
     We employ the same convention as in TNRKit where legs are ordered as follows: left ($l$), down ($d$), up ($u$), right ($r$). In practice, $T$ is defined as a `TensorMap` from $\mathbb{C}_u \otimes \mathbb{C}_r \rightarrow \mathbb{C}_l \otimes \mathbb{C}_d$.
 
-The character expansion is essentially a change of basis to a more obvious one; The partition function is now expressed in the basis of irreducible representations (irreps) labeled by the charge $q$. Moreover, the symmetry of the model is manifest as the ***initial???*** tensor $T$ is **block-diagonal**. This is explained [here](@ref trg-character-expansion). For the Ising model, the $\mathbb{Z}_2$ symmetry ensures that $T_{ldur} \sim \delta_{(l + d + u + r)\mod 2, 0}$.
+The character expansion is essentially a change of basis to a more obvious one; The partition function is now expressed in the basis of irreducible representations (irreps) labeled by the charge $q$. Moreover, the symmetry of the model is manifest as the tensor $T$ (viewed as a matrix) is **block-diagonal**. This is explained [here](@ref trg-character-expansion). For the Ising model, the $\mathbb{Z}_2$ symmetry ensures that $T_{ldur} \sim \delta_{(l + d + u + r)\mod 2, 0}$.
 
 ### TNRKit
 
@@ -132,8 +137,9 @@ In general, there exists no closed-form solution of the partition function (the 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/1x1_light.svg" alt="figures/1x1.svg" width="80%">
-<img class="docs-dark-only" src="figures/1x1.svg" alt="figures/1x1.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/1x1_light.svg" alt="1x1.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/1x1.svg" alt="1x1.svg" width="80%">
+</div>
 ```
 
 In order to probe larger system sizes, for example an $L \times L$ torus, we would have to patch $L^2$ tensors together (see Figure above). However, calculating the partition function of this system is computationally infeasible. Not only would we have to contract $L^2$ tensors with four legs of dimension $d$ each, but the dimension of the resulting tensor would be $d^{4L}$. The question is then, how can we approximate this resulting tensor?
@@ -155,8 +161,9 @@ This is shown in the Figure below:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/svd12_light.svg" alt="figures/svd12.svg" width="80%">
-<img class="docs-dark-only" src="figures/svd12.svg" alt="figures/svd12.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/svd12_light.svg" alt="svd12.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/svd12.svg" alt="svd12.svg" width="80%">
+</div>
 ```
 
 The **truncation** to the largest $\chi \leq d^2$ singular values is exactly the coarse graining step: the unimportant information is discarded, while the important part is kept.
@@ -170,8 +177,9 @@ After performing the truncated SVDs, one can recognize plaquettes of four tensor
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/trg_step_light.svg" alt="figures/trg_step.svg" width="80%">
-<img class="docs-dark-only" src="figures/trg_step.svg" alt="figures/trg_step.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/trg_step_light.svg" alt="trg_step.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/trg_step.svg" alt="trg_step.svg" width="80%">
+</div>
 ```
 
 Contracting these plaquettes gives rise to a new square tensor network of four-leg tensors $T'$, rotated by 45 degrees. The new tensors have dimension $\chi^4$ and are given by:
@@ -182,8 +190,9 @@ $$
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="figures/abcd_to_t_light.svg" alt="figures/abcd_to_t.svg" width="80%">
-<img class="docs-dark-only" src="figures/abcd_to_t.svg" alt="figures/abcd_to_t.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/abcd_to_t_light.svg" alt="abcd_to_t.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/abcd_to_t.svg" alt="abcd_to_t.svg" width="80%">
+</div>
 ```
 
 Notice that the resulting tensor network also **contains half as many tensors**, thus one coarse grained tensor $T'$ represents two original lattice sites. This is exactly what we were after, a tensor for a larger system but with limited dimension! After $K$ iterations, we are left with a single tensor which represents a lattice of size $2^{K/2} \times 2^{K/2}$. Taking the trace, we have calculated the partition function for that system. The computational cost of the Levin-Nave TRG algorithm scales as $\mathcal{O}(\chi^6)$.
@@ -304,19 +313,19 @@ TNRKit.free_energy(data, β)
 
 ### [Character Expansion](@id trg-character-expansion)
 
-When the energy or action possesses a group symmetry $G$, the most systematic route to building a tensor network is using the character expansion. The Boltzmann weight is $\mathrm{e}^{-S_\mathrm{link}(g)}$, where $g \in G$ connects two lattice variables as $\ket{\sigma_{x + \hat{\mu}}} = g \ket{\sigma}$. Since this is a [class function](https://en.wikipedia.org/wiki/Class_function), it can be expanded in the **characters of irreps** $\chi_q(g)$:
+When the energy or action possesses a group symmetry $G$, the most systematic route to building a tensor network is using the character expansion. The Boltzmann weight is $\mathrm{e}^{-S_\mathrm{link}(g)}$, where $g \in G$ connects two lattice variables as $\ket{\sigma_{x + \hat{\mu}}} = g \ket{\sigma}$. Since this is a [class function](https://en.wikipedia.org/wiki/Class_function), it can be expanded in the **characters of irreps** $\chi_\Gamma(g)$:
 
 $$
-\mathrm{e}^{-S_\mathrm{link}(g)} = \sum_q c_q \chi_q(g) \hspace{2cm} c_q = \frac{d_q}{|G|} \sum_{g \in G} \mathrm{e}^{-S_\mathrm{link}(g)} \chi_q^*(g)
+\mathrm{e}^{-S_\mathrm{link}(g)} = \sum_\Gamma c_\Gamma \chi_\Gamma(g) \hspace{2cm} c_\Gamma = \frac{d_\Gamma}{|G|} \sum_{g \in G} \mathrm{e}^{-S_\mathrm{link}(g)} \chi_\Gamma^*(g)
 $$
 
-with $d_q$ the dimension of the irrep. Especially for continuous group symmetries, like $\mathsf{U}(1)$ or $\mathsf{SU}(N)$, the character expansion is useful since it gives the *discrete* basis necessary for tensor networks. In this case:
+with $d_\Gamma$ the dimension of the irrep. Especially for continuous group symmetries, like $\mathsf{U}(1)$ or $\mathsf{SU}(N)$, the character expansion is useful since it gives the *discrete* basis necessary for tensor networks. In this case:
 
 $$
-c_q = d_q \int \mathrm{d}g \, \mathrm{e}^{-S_\mathrm{link}(g)} \chi_q^*(g)
+c_\Gamma = d_\Gamma \int \mathrm{d}g \, \mathrm{e}^{-S_\mathrm{link}(g)} \chi_\Gamma^*(g)
 $$
 
-where $\mathrm{d}g$ is the [Haar measure](https://en.wikipedia.org/wiki/Haar_measure). After inserting the expansion on every bond, the link variables $q_{(x, \hat{\mu})}$ are introduced. The group integration at each vertex then enforces a constraint such that the **tensor product of the incoming irreps contain the trivial representation**. Hence, the tensors living on the vertices are block-diagonal in this basis.
+where $\mathrm{d}g$ is the [Haar measure](https://en.wikipedia.org/wiki/Haar_measure). After inserting the expansion on every bond, the link variables $\Gamma_{(x, \hat{\mu})}$ are introduced. The group integration at each vertex then enforces a constraint such that the **tensor product of the incoming irreps contain the trivial representation**. Hence, the tensors living on the vertices are block-diagonal in this basis.
 
 **Example**
 

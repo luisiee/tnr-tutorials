@@ -2,13 +2,14 @@ using JSON
 
 
 function dual_images(src)
-    pat = r"^!\[([^\]]*)\]\((figures/[^)]+)\.svg\)[ \t]*$"m
+    pat = r"^!\[([^\]]*)\]\(([^)]*figures/[^)]+)\.svg\)[ \t]*$"m
     return replace(src, pat => function (m)
         alt, base = match(pat, m).captures
         return """```@raw html
 <div style="text-align: center;">
 <img class="docs-light-only" src="$(base)_light.svg" alt="$(alt)" width="80%">
 <img class="docs-dark-only" src="$(base).svg" alt="$(alt)" width="80%">
+</div>
 ```"""
     end)
 end
