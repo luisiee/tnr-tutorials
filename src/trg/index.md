@@ -291,7 +291,7 @@ Putting everything together, we can calculate the free energy density of the cri
 
 T = classical_ising(β)
 scheme = TRG(T)
-data = run!(scheme, truncrank(16), 10) # run for 10 iterations with χ = 16
+data = run!(scheme, truncrank(16), 15) # run for 15 iterations with χ = 16
 
 free_energy(data, β)
 ```
@@ -301,7 +301,7 @@ In TNRKit, the algorithm is performed as follows:
 ```@example trg
 T = TNRKit.classical_ising(β)
 scheme = TNRKit.TRG(T)
-data = TNRKit.run!(scheme, truncrank(16), TNRKit.maxiter(10)) # custom maxiter(n) object
+data = TNRKit.run!(scheme, truncrank(16), TNRKit.maxiter(15)) # custom maxiter(n) object
 
 TNRKit.free_energy(data, β)
 ```
