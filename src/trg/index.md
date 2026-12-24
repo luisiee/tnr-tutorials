@@ -95,6 +95,13 @@ The resulting tensor network is made out of tensors $T^{(x)}$ situated at the ve
 !!! note "Legs convention"
     We employ the same convention as in TNRKit where legs are ordered as follows: left ($l$), down ($d$), up ($u$), right ($r$). In practice, $T$ is defined as a `TensorMap` from $\mathbb{C}_u \otimes \mathbb{C}_r \rightarrow \mathbb{C}_l \otimes \mathbb{C}_d$.
 
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/trg/tensor_t_light.svg" alt="tensor_t.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/tensor_t.svg" alt="tensor_t.svg" width="80%">
+</div>
+```
+
 The character expansion is essentially a change of basis to a more obvious one; The partition function is now expressed in the basis of irreducible representations (irreps) labeled by the charge $q$. Moreover, the symmetry of the model is manifest as the tensor $T$ (viewed as a matrix) is **block-diagonal**. This is explained [here](@ref trg-character-expansion). For the Ising model, the $\mathbb{Z}_2$ symmetry ensures that $T_{ldur} \sim \delta_{(l + d + u + r)\mod 2, 0}$.
 
 ### TNRKit
@@ -150,7 +157,16 @@ To tackle this problem, ideas from the **renormalization group** are borrowed. W
 
 **Step 1** 
 
-The tensors $T$ are split into pairs of three-leg tensors via an SVD. Note that the singular values $s_i$ are absorbed in the isometries. Since the SVD is a matrix factorization, legs need to be grouped together. This is done in two ways, depending on whether the position of $T$ in the lattice is even or odd:
+The tensors $T$ are split into pairs of three-leg tensors via an SVD. Note that the singular values $s_i$ are absorbed in the tensors $A, B$:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/trg/svd_split_light.svg" alt="svd_split.svg" width="80%">
+<img class="docs-dark-only" src="../figures/trg/svd_split.svg" alt="svd_split.svg" width="80%">
+</div>
+```
+
+Since the SVD is a matrix factorization, legs need to be grouped together. This is done in two ways, depending on whether the position of $T$ in the lattice is even or odd:
 
 $$
 T^{\mathrm{e}}_{ldur} = \sum_{i=1}^{d^2} (U_{ldi} \sqrt{s_i}) (\sqrt{s_i} V_{iur}^\dagger) \approx \sum_{i=1}^{\chi} A_{ldi} B_{iur} \\
@@ -173,7 +189,7 @@ The **truncation** to the largest $\chi \leq d^2$ singular values is exactly the
 
 **Step 2**
 
-After performing the truncated SVDs, one can recognize plaquettes of four tensors forming in the tensor network:
+After performing the truncated SVDs, one can recognize plaquettes of four tensors forming in the tensor network (orange squares):
 
 ```@raw html
 <div style="text-align: center;">
@@ -198,8 +214,7 @@ $$
 Notice that the resulting tensor network also **contains half as many tensors**, thus one coarse grained tensor $T'$ represents two original lattice sites. This is exactly what we were after, a tensor for a larger system but with limited dimension! After $K$ iterations, we are left with a single tensor which represents a lattice of size $2^{K/2} \times 2^{K/2}$. Taking the trace, we have calculated the partition function for that system. The computational cost of the Levin-Nave TRG algorithm scales as $\mathcal{O}(\chi^6)$.
 
 !!! warning "Limitation of TRG"
-    Despite its many successes, TRG is not without shortcomings. A major problem is that it fails to reproduce the correct fixed points
-of ordered phases. This is due to a phenomenon in cyclic networks called **internal correlations**. The limitation of TRG points to the need for more sophisticated coarse graining schemes, under the broader heading of TNR. The [next tutorial](@ref tnr) covers a variety of these schemes.
+    Despite its many successes, TRG is not without shortcomings. A major problem is that it fails to reproduce the correct fixed points of gapped phases. This is due to a phenomenon in cyclic networks called **internal correlations**. The limitation of TRG points to the need for more sophisticated coarse graining schemes, under the broader heading of TNR. The [next tutorial](@ref tnr) covers a variety of these schemes.
 
 ### TNRKit
 
