@@ -1,227 +1,132 @@
 # [Exploring the TNR zoo: more sophisticated TNR algorithms](@id tnr)
 
-*Section notes, replace with content:*
-
-- Recap TRG from the previous tutorial and name its three limitations: accuracy at fixed χ, being tied to 2D (it splits tensors on a rotated lattice), and [internal correlations](@ref tnr-internal-correlations).
-- Each section climbs one step on a ladder from simple to complex schemes and removes one limitation.
-- Schemes are used through TNRKit and explained with figures; only BTRG is built by hand.
-
-```@example trg
+```julia
 using TNRKit
 using TensorKit
-using CairoMakie
-nothing # hide
-```
-
-```@setup trg
-CairoMakie.activate!(type = "svg")
-# Same colours as the Typst figures (src/typst/util.typ)
-const julia_colors = ["#4063D8", "#389826", "#9558B2", "#CB3C33"]
-
-function tutorial_theme(dark::Bool)
-    fg = dark ? :white : :black
-    return merge(
-        Theme(
-            backgroundcolor = :transparent,
-            textcolor = fg,
-            palette = (color = julia_colors,),
-            Axis = (
-                backgroundcolor = :transparent,
-                xgridcolor = (fg, 0.15), ygridcolor = (fg, 0.15),
-                xminorgridcolor = (fg, 0.05), yminorgridcolor = (fg, 0.05),
-                leftspinecolor = fg, rightspinecolor = fg,
-                bottomspinecolor = fg, topspinecolor = fg,
-                xtickcolor = fg, ytickcolor = fg,
-                xminortickcolor = fg, yminortickcolor = fg,
-            ),
-            Legend = (backgroundcolor = :transparent, framecolor = (fg, 0.3)),
-        ),
-        theme_latexfonts(),
-    )
-end
-
-# In the docs: build the figure in both themes and show the one matching the docs theme.
-# `makefig` must create the figure (so it picks up the theme) and return it.
-function themed(makefig, name)
-    # Outside a Documenter build (e.g. in the notebook): show the figure on a white background
-    isdefined(Main, :Documenter) || return with_theme(makefig, theme_latexfonts())
-    for (dark, suffix) in ((false, "_light"), (true, ""))
-        with_theme(tutorial_theme(dark)) do
-            save("$(name)$(suffix).svg", makefig())
-        end
-    end
-    return HTML("""
-        <div style="text-align: center;">
-        <img class="docs-light-only" src="$(name)_light.svg" width="80%">
-        <img class="docs-dark-only" src="$(name).svg" width="80%">
-        </div>""")
-end
-
-# Colour per scheme in the benchmark charts; TRG, the baseline, uses the text colour
-const scheme_colors = Dict(
-    "BTRG" => julia_colors[1], "HOTRG" => julia_colors[2],
-    "GILTTNR" => julia_colors[3], "LoopTNR" => julia_colors[4],
-)
-const scheme_order = ["TRG", "BTRG", "HOTRG", "GILTTNR", "LoopTNR"]
-
-# Error vs χ for every scheme in `errors` (name => errors); `highlight` in full colour, the rest faded
-function plot_errors(χs, errors; highlight)
-    # one tick per power of ten spanned by the data
-    lo, hi = extrema(reduce(vcat, values(errors)))
-    ks = floor(Int, log10(lo)):ceil(Int, log10(hi))
-    fig = Figure(size = (600, 400))
-    ax = Axis(
-        fig[1, 1]; xlabel = L"\chi", ylabel = "relative error of the free energy",
-        yscale = log10, yticks = (10.0 .^ ks, [L"10^{%$k}" for k in ks]), xticks = χs,
-        limits = (nothing, (10.0^first(ks), 10.0^last(ks))),
-    )
-    for name in filter(in(keys(errors)), scheme_order)
-        color = get(scheme_colors, name, Makie.theme(:textcolor)[])
-        alpha = name == highlight ? 1.0 : 0.45
-        scatterlines!(ax, χs, errors[name]; label = name, color = (color, alpha))
-    end
-    axislegend(ax; position = :rt)
-    return fig
-end
-
-# Results of slow computations are stored in src/data/tnr (relative to this page), so they are
-# computed only once. `compute()` must return one value per χ. Delete a file to recompute it.
-const DATA_DIR = joinpath("..", "data", "tnr")
-
-function cached(compute, name, χs)
-    file = joinpath(DATA_DIR, "$(name).csv")
-    if isfile(file)
-        rows = split.(readlines(file), ',')
-        parse.(Int, first.(rows)) == collect(χs) && return parse.(Float64, last.(rows))
-    end
-    values = compute()
-    mkpath(DATA_DIR)
-    open(file, "w") do io
-        foreach((χ, v) -> println(io, χ, ",", v), χs, values)
-    end
-    return values
-end
 ```
 
 ## Setting Up a Benchmark
 
-```@example trg
+```julia
+# Exact free energy per site of the 2D Ising model (Onsager):
+# -βf = log(2cosh 2β) + (1/2π) ∫_{0}^{π} log[(1 + √(1 - κ² sin²θ)) / 2] dθ,  κ = 2sinh 2β / cosh² 2β.
+function f_exact(β::Real; n = 10^7)
+    β = Float64(β)
+    κ = 2sinh(2β) / cosh(2β)^2
+    integral = sum(0:(n - 1)) do j
+        log((1 + sqrt(max(0.0, 1 - (κ * sin(π * j / n))^2))) / 2)
+    end / n
+    return -(log(2cosh(2β)) + integral / 2) / β
+end
+
+# Relative error of the free energy with respect to the exact solution
 function relative_error(data, β = ising_βc; scalefactor = 2)
     f = free_energy(data, β; scalefactor)
-    return Float64(abs((f - f_onsager) / f_onsager))
+    f_ref = f_exact(β)
+    return Float64(abs((f - f_ref) / f_ref))
 end
-nothing # hide
 ```
 
-```@example trg
+```julia
 # Area by which one step shrinks the lattice: the `scalefactor` of `free_energy`
 area_factor(::Type{<:TNRScheme}) = 2
 area_factor(::Type{<:Union{HOTRG, ATRG}}) = 4
 
 # Relative error of the free energy for every bond dimension in `χs`,
-# on a lattice of 2^log2_sites sites. Keyword arguments are passed to the scheme.
-function error_vs_χ(scheme, χs; T = classical_ising(ising_βc), log2_sites = 40, kwargs...)
+# on a lattice of 2^log2_sites sites. Keyword arguments are passed to the scheme, and `params`
+# to `run!`, e.g. `params = (LoopParameters(; nuclear_norm = true),)` for LoopTNR.
+function error_vs_χ(scheme, χs; T = classical_ising(ising_βc), log2_sites = 40, params = (), kwargs...)
     sf = area_factor(scheme)
     steps = round(Int, log2_sites / log2(sf))
     return map(χs) do χ
         instance = scheme(T; kwargs...) # a fresh one for every χ: run! changes it
-        data = run!(instance, truncrank(χ), maxiter(steps); verbosity = 0)
+        data = run!(instance, truncrank(χ), maxiter(steps), params...; verbosity = 0)
         relative_error(data; scalefactor = sf)
     end
 end
-nothing # hide
-```
 
-```@example trg
-χs = 8:4:32
-errors = Dict{String, Vector{Float64}}()
-errors["TRG"] = cached("error_vs_chi_trg", χs) do
-    error_vs_χ(TRG, χs)
+# Relative error of the free energy for every inverse temperature in `βs`, at fixed bond
+# dimension χ, on a lattice of 2^log2_sites sites. Keyword arguments and `params` as above.
+function error_vs_β(scheme, βs; χ = 24, log2_sites = 40, params = (), kwargs...)
+    sf = area_factor(scheme)
+    steps = round(Int, log2_sites / log2(sf))
+    return map(βs) do β
+        instance = scheme(classical_ising(β); kwargs...)
+        data = run!(instance, truncrank(χ), maxiter(steps), params...; verbosity = 0)
+        relative_error(data, β; scalefactor = sf)
+    end
 end
-themed(() -> plot_errors(χs, errors; highlight = "TRG"), "chart_trg")
 ```
 
-*Section notes, replace with content:*
+```julia
+χs = 8:4:32
+error_vs_χ(TRG, χs)
+```
 
-- Critical 2D Ising model at `ising_βc`, compared with the exact free energy `f_onsager`.
-- Helper for the relative error |f − f_onsager| / |f_onsager|. Pass the right `scalefactor` to `free_energy`: 2 for TRG-like schemes, 4 for HOTRG.
-- The helper must take scheme-specific options (Gilt ε per χ, `LoopParameters`), e.g. a function that builds and runs the scheme.
-- First chart: TRG baseline, error vs χ (`themed`). Each scheme section adds its own line.
-- Sweeps are stored with `cached` in `src/data/tnr` and computed only once; explain this in one sentence. Delete a file to recompute it. Set a random seed where randomness is involved (CDL).
+```julia
+βs = sort(unique([collect(0.40:0.002:0.48); Float64(ising_βc)]))
+error_vs_β(TRG, βs; χ = 24)
+```
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/benchmark_trg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_trg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" width="80%">
+</div>
+```
 
 ## BTRG
 
-*Section notes, replace with content:*
+```julia
+error_vs_χ(BTRG, χs)
+```
 
-- Addresses: accuracy of TRG at fixed χ, at the same cost.
-- Idea: a weight on every bond, hyperparameter `k` (default −1/2). Figure: bond weights.
-- Build it by hand from the TRG tutorial's code (a few lines), then show `BTRG(T)`.
-- Chart: add BTRG.
-- Limitation: still splits tensors on a rotated lattice, which does not generalise to higher dimensions.
-- Reference: [Adachi et al. (2022)](@cite adachi2022).
+```julia
+error_vs_β(BTRG, βs; χ = 24)
+```
 
-```@example trg
-errors["BTRG"] = cached("error_vs_chi_btrg", χs) do
-    error_vs_χ(BTRG, χs)
-end
-themed(() -> plot_errors(χs, errors; highlight = "BTRG"), "chart_btrg")
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/benchmark_btrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_btrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" width="80%">
+</div>
 ```
 
 ## HOTRG
 
-*Section notes, replace with content:*
+```julia
+error_vs_χ(HOTRG, χs)
+```
 
-- Addresses: a scheme on the square lattice itself, which carries over to 3D.
-- Idea: contract two tensors and truncate with projectors (higher-order SVD); no rotation. Cost O(χ⁷) in 2D. Figure: HOTRG step with projectors.
-- One step shrinks the lattice by 2 in each direction (area 4), so `free_energy(...; scalefactor = 4)`. Plot against system size, not step number.
-- `HOTRG(T)`. Chart: add HOTRG. It may not beat BTRG in 2D; its point is generality, not accuracy.
-- Aside: `HOTRG_3D` and ATRG ([Adachi et al. (2020)](@cite adachi2020)) for higher dimensions.
-- Limitation: the error still drifts at criticality, which leads to internal correlations.
-- Reference: [Xie et al. (2012)](@cite xie2012).
+```julia
+error_vs_β(HOTRG, βs; χ = 24)
+```
 
-```@example trg
-errors["HOTRG"] = cached("error_vs_chi_hotrg", χs) do
-    error_vs_χ(HOTRG, χs)
-end
-themed(() -> plot_errors(χs, errors; highlight = "HOTRG"), "chart_hotrg")
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/benchmark_hotrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_hotrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" width="80%">
+</div>
 ```
 
 ## [Internal Correlations](@id tnr-internal-correlations)
 
-*Section notes, replace with content:*
-
-- Recall the warning at the end of the TRG tutorial.
-- Corner double line (CDL) tensor: `cdl_tensor(χ; χcdl)`, built from short-range corner correlations only. Figure: CDL tensor.
-- Run TRG, BTRG and HOTRG on it and plot the singular-value spectrum of T per step (x-axis: system size). The corner loops survive.
-- Conclusion: none of the schemes so far remove internal correlations. Keep this section short.
-
-## GILTTNR
-
-*Section notes, replace with content:*
-
-- Addresses: internal correlations. In TNRKit, `GILTTNR` is Gilt combined with TRG: TRG with a filter in front.
-- Idea: look at the environment of a leg, drop environment singular values below ε, insert R on the leg. Figure: Gilt environment with R.
-- `GILTTNR(T; ε, maxiter)`; lower ε as χ increases.
-- CDL test: passes. Chart: add Gilt-TNR.
-- Reference: [Hauru et al. (2018)](@cite hauru2018).
-
 ## LoopTNR
 
-*Section notes, replace with content:*
+```julia
+error_vs_χ(LoopTNR, χs)
+```
 
-- Addresses: an accurate fixed point at criticality, by optimising instead of filtering.
-- Idea: entanglement filtering, then optimise a loop of eight tensors to match the plaquette. Figure: LoopTNR octagon.
-- `LoopTNR(T)` with `LoopParameters` and `entanglement_criterion`. Check how much one step shrinks the lattice before using `free_energy`.
-- CDL test: passes. Chart: add LoopTNR. The most accurate at βc and the most expensive.
-- Aside: `SLoopTNR`, which keeps the lattice symmetry.
-- Teaser: the fixed-point tensor contains the CFT data, which leads into the Extracting Physics tutorial.
-- References: [Yang et al. (2017)](@cite yang2017), [Homma et al. (2024)](@cite homma2024a).
+```julia
+error_vs_β(LoopTNR, βs; χ = 24)
+```
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" width="80%">
+</div>
+```
 
 ## Comparison: Which Scheme to Use?
-
-*Section notes, replace with content:*
-
-- Chart: error vs runtime, one line per scheme, one point per χ. Say on which machine the runtimes were measured.
-- Table: scheme, cost, removes internal correlations?, higher dimensions?, use when.
-- Practical notes: `two_by_two_Finalizer`, `convcrit` instead of `maxiter` (link the Finalizers docs page), and CTM methods as a non-TNR alternative.
 

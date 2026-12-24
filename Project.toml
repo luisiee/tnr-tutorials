@@ -1,0 +1,6 @@
+[deps]
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+IJulia = "7073ff75-c697-5162-941a-fcdaad2a7d2a"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+TNRKit = "7dfc3ef0-df9b-475f-b8e2-b91f34f5d84d"
+TensorKit = "07d1fe3e-3e46-537d-9eac-e9e13d0d4cec"
