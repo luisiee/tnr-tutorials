@@ -189,7 +189,7 @@ The **truncation** to the largest $\chi \leq d^2$ singular values is exactly the
 
 **Step 2**
 
-After performing the truncated SVDs, one can recognize plaquettes of four tensors forming in the tensor network (orange squares):
+After performing the truncated SVDs, one can recognize plaquettes of four tensors forming in the tensor network (grey squares):
 
 ```@raw html
 <div style="text-align: center;">
