@@ -1,4 +1,4 @@
-# Intro to TNR: Levin-Nave Tensor Renormalization Group
+# [Intro to TNR: Levin-Nave Tensor Renormalization Group](@id trg)
 
 [TNRKit.jl](https://github.com/QuantumKitHub/TNRKit.jl) is a Julia package that aims to implement as many **tensor network renormalization (TNR)** schemes as possible. It provides a symmetry-aware framework for constructing tensor network representations of partition functions and coarse graining them using methods such as **TRG**, **HOTRG**, and **LoopTNR**. TNRKit is built on top of the [TensorKit.jl](https://github.com/QuantumKitHub/TensorKit.jl) package, where symmetries (like $\mathbb{Z}_N$, $\mathsf{U}(1)$, fermion parity...) can be exploited for computational speed, stability, and memory reduction. Several models like the classical Ising model, clock model, XY model, six vertex model and many more are included. Moreover, you can [build your own (1+1)D quantum model](@ref custom-models) as well!
 
@@ -21,15 +21,15 @@ nothing # hide
 
 The partition function for the **2D classical Ising model** on a square lattice is:
 
-$$
+```math
 Z = \sum_{\{\sigma = \pm 1\}} \prod_{(x, \hat{\mu})} \mathrm{e}^{\beta \sigma_x \sigma_{x+\hat{\mu}}} \tag{1}
-$$
+```
 
 where $\sigma_x$ is the spin at site $x$ and $(x, \hat{\mu})$ represents a link from site $x$ to site $x + \hat{\mu}$. This model has a global $\mathbb{Z}_2$ symmetry as the energy $H[{\sigma}] = -\beta \sum_{(x, \hat{\mu})} \sigma_x \sigma_{x + \hat{\mu}}$ remains invariant under the spin-flip transformation $\sigma_x \rightarrow -\sigma_x, \forall x$. In this construction, the spins are placed on the vertices, while the Boltzmann weights $W_{\sigma_x \sigma_{x + \hat{\mu}}} = \mathrm{e}^{\beta \sigma_x \sigma_{x+\hat{\mu}}}$ live on the edges of the lattice. We can translate Equation 1 into the language of **tensor networks** by writing the Boltzmann weights as matrices:
 
-$$
+```math
 W_{\sigma \sigma'} = \bra{\sigma}W\ket{\sigma'} = \begin{pmatrix} \mathrm{e}^{\beta} & \mathrm{e}^{-\beta} \\ \mathrm{e}^{-\beta} & \mathrm{e}^{\beta} \end{pmatrix}
-$$
+```
 
 ```@raw html
 <div style="text-align: center;">
@@ -51,9 +51,9 @@ Here, the first matrix index corresponds to $\ket{\sigma = +1}$ and the second i
 
 To go over to a representation with tensors living on the lattice sites, we factorize the Boltzmann weights using an eigenvalue decomposition:
 
-$$
+```math
 W_{\sigma \sigma'} = \sum_{q} O_{\sigma q} \lambda_q O_{q \sigma'}^\mathrm{T} = \sum_{q} M_{\sigma q} M_{q \sigma'}^\mathrm{T} \hspace{2cm} M_{\sigma q} = O_{\sigma q} \sqrt{\lambda_q}
-$$
+```
 
 This is called a **character expansion**. The resulting tensor network is:
 
@@ -66,15 +66,15 @@ This is called a **character expansion**. The resulting tensor network is:
 
 In the case of the Ising model, the factorization is given by:
 
-$$
+```math
 M_{\sigma q} = \begin{pmatrix} \sqrt{\cosh \beta} & \sqrt{\sinh \beta} \\ \sqrt{\cosh \beta} & -\sqrt{\sinh \beta} \end{pmatrix}
-$$
+```
 
 Once this is done, the original spin degrees of freedom can be traced out, leaving an initial tensor built from the four matrices surrounding each vertex:
 
-$$
+```math
 T_{ldur} = \sum_\sigma M_{l \sigma}^\mathrm{T} M_{d \sigma}^\mathrm{T} M_{\sigma u} M_{\sigma r}
-$$
+```
 
 ```@raw html
 <div style="text-align: center;">
@@ -168,10 +168,10 @@ The tensors $T$ are split into pairs of three-leg tensors via an SVD. Note that 
 
 Since the SVD is a matrix factorization, legs need to be grouped together. This is done in two ways, depending on whether the position of $T$ in the lattice is even or odd:
 
-$$
+```math
 T^{\mathrm{e}}_{ldur} = \sum_{i=1}^{d^2} (U_{ldi} \sqrt{s_i}) (\sqrt{s_i} V_{iur}^\dagger) \approx \sum_{i=1}^{\chi} A_{ldi} B_{iur} \\
 T^{\mathrm{o}}_{ldur} = \sum_{i=1}^{d^2} (\tilde{U}_{dri} \sqrt{\tilde{s}_i}) (\sqrt{\tilde{s}_i} \tilde{V}_{ilu}^\dagger) \approx \sum_{i=1}^{\chi} C_{dri} D_{ilu}
-$$
+```
 
 This is shown in the Figure below:
 
@@ -200,9 +200,9 @@ After performing the truncated SVDs, one can recognize plaquettes of four tensor
 
 Contracting these plaquettes gives rise to a new square tensor network of four-leg tensors $T'$, rotated by 45 degrees. The new tensors have dimension $\chi^4$ and are given by:
 
-$$
+```math
 T'_{ldur} = \sum_{\alpha \beta \gamma \delta} D_{d \alpha \delta} B_{l \beta \alpha} C_{\beta \gamma u} A_{\gamma \delta r}
-$$
+```
 
 ```@raw html
 <div style="text-align: center;">
@@ -284,12 +284,12 @@ nothing # hide
 
 Combining the normalization factors over $K$ iteration steps, the **free energy density** of a system of size $N = 2^K$ can be calculated via:
 
-$$
+```math
 Z = n_0^N \mathrm{tTr}[(T_0/n_0)^{\otimes N}] = n_0^N n_1^{N/2} \mathrm{tTr}[(T_1/n_1)^{\otimes N/2}] = \ldots = n_0^N n_1^{N/2} \ldots n_K
-$$
-$$
+```
+```math
 \implies f = - \frac{1}{\beta} \frac{\ln Z}{N} = - \frac{1}{\beta} \sum_{k=0}^K \frac{\ln n_k}{2^k}
-$$
+```
 
 ```@example trg
 function free_energy(data::Vector{Float64}, β::Real)
@@ -328,15 +328,15 @@ TNRKit.free_energy(data, β)
 
 When the energy or action possesses a group symmetry $G$, the most systematic route to building a tensor network is using the character expansion. The Boltzmann weight is $\mathrm{e}^{-S_\mathrm{link}(g)}$, where $g \in G$ connects two lattice variables as $\ket{\sigma_{x + \hat{\mu}}} = g \ket{\sigma}$. Since this is a [class function](https://en.wikipedia.org/wiki/Class_function), it can be expanded in the **characters of irreps** $\chi_\Gamma(g)$:
 
-$$
+```math
 \mathrm{e}^{-S_\mathrm{link}(g)} = \sum_\Gamma c_\Gamma \chi_\Gamma(g) \hspace{2cm} c_\Gamma = \frac{d_\Gamma}{|G|} \sum_{g \in G} \mathrm{e}^{-S_\mathrm{link}(g)} \chi_\Gamma^*(g)
-$$
+```
 
 with $d_\Gamma$ the dimension of the irrep. Especially for continuous group symmetries, like $\mathsf{U}(1)$ or $\mathsf{SU}(N)$, the character expansion is useful since it gives the *discrete* basis necessary for tensor networks. In this case:
 
-$$
+```math
 c_\Gamma = d_\Gamma \int \mathrm{d}g \, \mathrm{e}^{-S_\mathrm{link}(g)} \chi_\Gamma^*(g)
-$$
+```
 
 where $\mathrm{d}g$ is the [Haar measure](https://en.wikipedia.org/wiki/Haar_measure). After inserting the expansion on every bond, the link variables $\Gamma_{(x, \hat{\mu})}$ are introduced. The group integration at each vertex then enforces a constraint such that the **tensor product of the incoming irreps contain the trivial representation**. Hence, the tensors living on the vertices are block-diagonal in this basis.
 
@@ -344,19 +344,19 @@ where $\mathrm{d}g$ is the [Haar measure](https://en.wikipedia.org/wiki/Haar_mea
 
 Consider the **2D classical clock model**, which is the $\mathbb{Z}_N$ generalization of the Ising model:
 
-$$
+```math
 Z = \sum_{\{\sigma = 0, \ldots, N-1\}} \prod_{(x, \hat{\mu})} \mathrm{e}^{\beta \cos[2\pi(\sigma_x - \sigma_{x + \hat{\mu}})/N]}
-$$
+```
 
 Because the Boltzmann weights depend only on the difference $g = (\sigma_x - \sigma_{x + \hat{\mu}}) \mod N$, it can be expanded in the characters of irreps of $\mathbb{Z}_N$, which are $\chi_q(g) = \mathrm{e}^{2\pi i g q / N}$ for $q = 0, \ldots, N-1$:
 
-$$
+```math
 \mathrm{e}^{\beta \cos(2\pi g/N)} = \sum_{q = 0}^{N-1} c_q \mathrm{e}^{2\pi i g q / N} \hspace{2cm} c_q = \frac{1}{N} \sum_{g = 0}^{N-1} \mathrm{e}^{\beta \cos(2\pi g/N)} \mathrm{e}^{-2\pi i g q / N}
-$$
+```
 
 Notice that this is just a **discrete Fourier transform**. Inserting the expansion at every bond, we can carry out the sum over spins at site $x$ which enforces a $\mathbb{Z}_N$ conservation law:
 
-$$
+```math
 \sum_{\sigma_x = 0}^{N-1} \mathrm{e}^{2\pi i \sigma_x (q_{x, \hat{1}} + q_{x, \hat{2}} - q_{x - \hat{1}, \hat{1}} - q_{x - \hat{2}, \hat{2}}) / N} = N \delta_{(q_{x, \hat{1}} + q_{x, \hat{2}} - q_{x - \hat{1}, \hat{1}} - q_{x - \hat{2}, \hat{2}}) \mod N, 0}
-$$
+```
 

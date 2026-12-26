@@ -8,7 +8,7 @@ In the [last tutorial](@ref trg), we introduced the Levin-Nave TRG scheme for co
 
 To tackle the first problem, a number of **TRG methods** were created with greater accuracy than TRG. However, these schemes still suffer from the second point raised. We discuss [**bond-weighted TRG (BTRG)**](@ref tnr-btrg) - which retains some singular values on the network bonds, and [**higher order TRG (HOTRG)**](@ref tnr-hotrg) - which combines two neighboring tensors into one.
 
-The second problem is addressed by so called **TNR methods**, which actively remove spurious local entanglement structures through **entanglement filtering (EF)** or full environment truncation. We explore the current state-of-the-art algorithm: [**LoopTNR**](@ref tnr-looptnr).
+The second problem is addressed by so called **TNR methods**, which actively remove spurious local entanglement structures through entanglement filtering or full environment truncation. We explore the current state-of-the-art algorithm: [**LoopTNR**](@ref tnr-looptnr).
 
 ```julia
 using TNRKit
@@ -146,7 +146,7 @@ where:
 </div>
 ```
 
-The new bond tensors $S_1', S_2'$ are now no longer trivial. The resulting tensor network is rotated by 45 degrees and contains half as many tensors, just as in TRG. After $K$ iterations, we are left with a single tensor $T$ and two bond tensors $S_1, S_2$ which represent a lattice of size $2^{K/2} \times 2^{K/2}$. The partition function is obtained as follows:
+The new bond tensors $S_1', S_2'$ are now no longer trivial. The resulting tensor network is rotated by 45 degrees and contains half as many tensors. After $K$ iterations, we are left with a single tensor $T$ and two bond tensors $S_1, S_2$ which represent a lattice of size $2^{K/2} \times 2^{K/2}$. The partition function is obtained as follows:
 
 ```@raw html
 <div style="text-align: center;">
@@ -264,11 +264,146 @@ error_vs_β(HOTRG; χ = 24)
 
 ## [Internal Correlations](@id tnr-internal-correlations)
 
-## [LoopTNR](@id tnr-looptnr)
+A class of unphysical fixed point tensors of TRG are the so called **corner double line (CDL) tensors**. Their structure is the following:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/cdl_tensor_light.svg" alt="cdl_tensor" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/cdl_tensor.svg" alt="cdl_tensor" width="80%">
+</div>
+```
+
+As the figure below makes clear, the short distance information in the red loops survives the renormalization step. This information takes up some of the bond dimension, which means there are fewer degrees of freedom left for what actually matters.
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/cdl_trg_light.svg" alt="cdl_trg" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/cdl_trg.svg" alt="cdl_trg" width="80%">
+</div>
+```
+
+We can make this more concrete by looking at the spectrum of singular values off criticality. In the disordered phase $\beta < \beta_c$, we expect that the fixed point tensor is a trivial tensor $T = T_\mathrm{trivial}$, which has only one nonzero singular value. On the other hand, the fixed point tensor in the symmetry broken phase $\beta > \beta_c$ should be $T = T_\mathrm{trivial} \oplus T_\mathrm{trivial}$. This has two nonzero singular values. Only at criticality do we expect an infinite dimensional tensor.
+
+To obtain the spectrum, we write a custom TNRKit `Finalizer`. This holds a function, in our case `spectrum!`, which is performed at the end of each iteration and returns data. This is the same data that is returned by the `run!` function. Our function returns the singular values normalized by the largest one.
 
 ```julia
-error_vs_χ(LoopTNR)
-error_vs_β(LoopTNR; χ = 24)
+# normalize the tensor as usual, then return its singular values divided by the largest one
+function spectrum!(scheme)
+    TNRKit.finalize!(scheme)
+    s = sort(collect(svd_vals(coarse_tensor(scheme))); rev = true)
+    return s ./ first(s)
+end
+
+# the singular values at every step, starting with the initial tensor (step 0)
+function spectra(scheme, β; χ = 24, steps = 24)
+    finalizer = Finalizer(spectrum!, Vector{Float64})
+    return run!(scheme(classical_ising(β)), truncrank(χ), maxiter(steps), finalizer; verbosity = 0)
+end
+```
+
+Contrary to the true fixed points, if we plot the spectrum obtained by TRG, there are a number of large singular values:
+
+```julia
+spectra(TRG, 0.42) # disordered phase, expect 1 nonzero s
+spectra(TRG, 0.46) # symmetry broken phase, expect 2 nonzero s
+```
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/spectrum_trg_light.svg" alt="spectrum_trg" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/spectrum_trg.svg" alt="spectrum_trg" width="80%">
+</div>
+```
+
+## [LoopTNR](@id tnr-looptnr)
+
+Arguably, the gold standard TNR method is LoopTNR, which scales as $\mathcal{O}(\chi^6)$ just like TRG but with a much larger prefactor. As opposed to TRG, LoopTNR works with a $2 \times 2$ unit cell:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_unitcell_light.svg" alt="looptnr_unitcell" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_unitcell.svg" alt="looptnr_unitcell" width="80%">
+</div>
+```
+
+Generally, the scheme is initialized with identical tensors $T = T_A = T_B$, but TNRKit allows for an asymmetric implementation. The two tensors will differ after the first iteration.
+
+```julia
+scheme = LoopTNR(T)
+scheme = LoopTNR(TA, TB)
+```
+
+**Step 1**
+
+To combat spurious entanglement degrees of freedom, LoopTNR implements an **entanglement filtering (EF)** algorithm. By repeatedly applying QR decompositions along the loop of the unit cell, projectors are obtained. The filtered unit cell is then:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_filtering_light.svg" alt="looptnr_filtering" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_filtering.svg" alt="looptnr_filtering" width="80%">
+</div>
+```
+
+For example, the filtering algorithm gets rid of the red loops in the CDL network:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_filter_cdl_light.svg" alt="looptnr_filter_cdl" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_filter_cdl.svg" alt="looptnr_filter_cdl" width="80%">
+</div>
+```
+
+**Step 2**
+
+In the second step, the unit cell is approximated by an octagon of three-leg tensors $S_1, \ldots, S_8$ through the cost function:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_cost_light.svg" alt="looptnr_cost" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_cost.svg" alt="looptnr_cost" width="80%">
+</div>
+```
+
+The legs of these new tensors have dimensions $\chi$. As an initial guess, a truncated SVD of the tensors $T_A, T_B$ is performed. The tensors $S_i$ are further optimized by fixing all but one $S_k$, and minimizing $\mathcal{L}(S_k)$. This is a linear problem and can be solved using a dense linear solver (default) or Krylov methods (`LoopParameters(; krylov = true)`). We then iterate over $S_k$, solving the linear problem for each one until (by default):
+
+```math
+||\mathrm{plaquette} - \mathrm{octagon}||^2 / ||\mathrm{plaquette}||^2 < 10^{-9}
+```
+
+or we have reached 20 iterations. The coarse grained lattice is obtained as follows:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_step_light.svg" alt="looptnr_step" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_step.svg" alt="looptnr_step" width="80%">
+</div>
+```
+
+where:
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/looptnr_recombine_light.svg" alt="looptnr_recombine" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_recombine.svg" alt="looptnr_recombine" width="80%">
+</div>
+```
+
+As in TRG, the number of tensors after each iteration is halved and the lattice is rotated by 45 degrees.
+
+**Comparison**
+
+The relative error of the free energy for LoopTNR is shown below. Note that at large bond dimensions, the default tolerance is already met by the initial guess, so no sweeps are done at all. We therefore lower it from $10^{-9}$ to $10^{-12}$ using the TNRKit `stopcrit` type.
+
+!!! warning "TNRKit 0.8.0"
+    The data below was generated with a regularized linear solve in LoopTNR, which is not part of TNRKit 0.8.0. With that version, some points have a much larger error.
+
+```julia
+# sweep until the cost drops below 1e-12 instead of 1e-9
+loop_params = LoopParameters(;
+    sweeping = maxiter(20) & convcrit(1.0e-12, (steps, cost) -> abs(cost[end])),
+)
+error_vs_χ(LoopTNR; params = (loop_params,))
+error_vs_β(LoopTNR; χ = 24, params = (loop_params,))
 ```
 
 ```@raw html
@@ -278,5 +413,67 @@ error_vs_β(LoopTNR; χ = 24)
 </div>
 ```
 
+We can also take a look at the singular values. We now see that all but one or two, depending on the phase, drop off. This is the expected behavior.
+
+```julia
+spectra(LoopTNR, 0.42) # disordered phase, expect 1 nonzero s
+spectra(LoopTNR, 0.46) # symmetry broken phase, expect 2 nonzero s
+```
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/spectrum_looptnr_light.svg" alt="spectrum_looptnr" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/spectrum_looptnr.svg" alt="spectrum_looptnr" width="80%">
+</div>
+```
+
+**Nuclear norm regularization**
+
+An alternative to entanglement filtering is **nuclear norm regularization (NNR)** [(Homma et al., 2024)](https://doi.org/10.1103/PhysRevResearch.6.043102). Instead of removing internal correlations beforehand, we add a penalty to the cost function:
+
+```math
+\mathcal{L}(\{S_i\}) + \xi \sum_i ||S_i||_*
+```
+
+The nuclear norm $||S_i||_*$ is the sum of the singular values of $S_i$, viewed as a matrix between its new leg and the two others. Superfluous singular values make this sum larger without improving the approximation, so the optimization pushes them to zero. In TNRKit, $\xi$ starts at $10^{-5}$ and is lowered after each sweep to at least $10^{-7}$.
+
+NNR is turned on in `LoopParameters`, which skips Step 1. It gives errors of the same order as entanglement filtering away from criticality, but it is less accurate at $\beta_c$ for most bond dimensions. In practice, it also yields a more stable spectrum at criticality.
+
+```julia
+nnr = LoopParameters(;
+    nuclear_norm = true,
+    sweeping = maxiter(50) & convcrit(1.0e-12, (steps, cost) -> abs(cost[end])),
+)
+error_vs_χ(LoopTNR; params = (nnr,))
+error_vs_β(LoopTNR; χ = 24, params = (nnr,))
+```
+
+```@raw html
+<div style="text-align: center;">
+<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_with_nnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" width="80%">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr_with_nnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" width="80%">
+</div>
+```
+
 ## Comparison: Which Scheme to Use?
+
+| Scheme | Cost | Removes internal correlations | 3D version in TNRKit |
+|:--|:--|:-:|:-:|
+| TRG | $\mathcal{O}(\chi^6)$ | ✗ | ✗ |
+| BTRG | $\mathcal{O}(\chi^6)$ | ✗ | ✗ |
+| HOTRG | $\mathcal{O}(\chi^7)$ | ✗ | HOTRG_3D |
+| LoopTNR | $\mathcal{O}(\chi^6)$, large prefactor | ✓ | ✗ |
+
+At equal bond dimension, LoopTNR is by far the most accurate: at $\chi = 8$ it already beats TRG at $\chi = 32$. However, each LoopTNR iteration is much more expensive and runtimes are longer.
+
+Which scheme to use depends on the specific problem at hand. For the 2D classical Ising model:
+- **BTRG** is a good default for the free energy. It is as fast as TRG, but much more accurate.
+- **HOTRG** is mainly useful in higher dimensions. In 2D, BTRG is both faster and more accurate.
+- **LoopTNR** is the best choice for higher accuracy. It is the only scheme of the four that we discussed which reproduces the correct fixed points of gapped phases.
+
+In this tutorial, we only scratched the surface of the algorithms that TNRKit has to offer. Other TNR algorithms are: 
+- **Anisotropic TRG (ATRG)**, which is particularly cheap and can be used in any dimension.
+- The **corner transfer matrix (CTM) family**, which extends to non-square lattices.
+- **Symmetric LoopTNR (SLoopTNR)**, which enforces the lattice symmetries in LoopTNR. Actually, this version could be used for our isotropic Ising model.
+- ...
 

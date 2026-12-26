@@ -15,6 +15,18 @@ function dual_images(src)
 end
 
 
+@doc raw"""
+    display_math(src)
+
+Turn `$$ ... $$` formulas, with the `$$` on their own lines, into Documenter's math blocks. Documenter
+only understands inline `$...$`: it would break these formulas.
+"""
+function display_math(src)
+    pat = r"^\$\$[ \t]*\n(.*?)\n[ \t]*\$\$[ \t]*$"ms
+    return replace(src, pat => m -> "```math\n$(match(pat, m).captures[1])\n```")
+end
+
+
 """
     code_block(src, label)
 
@@ -43,7 +55,7 @@ function nb_to_md(nbfile, mdfile; label = "tutorial")
             src = rstrip(join(cell["source"]))
             isempty(src) && continue
             if cell["cell_type"] == "markdown"
-                println(io, dual_images(src), "\n")
+                println(io, display_math(dual_images(src)), "\n")
             elseif cell["cell_type"] == "code"
                 println(io, code_block(src, label), "\n")
             end

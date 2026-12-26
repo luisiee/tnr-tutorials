@@ -310,6 +310,12 @@ save_themed("benchmark_looptnr_nnr") do
     plot_benchmark(χs, with_nnr(errors_χ, nnr_χ), βs, with_nnr(errors_β, nnr_β); χ = χ_β)
 end
 
+# All schemes, with both versions of LoopTNR
+add_nnr(errors, nnr) = merge(errors, Dict("LoopTNR (NNR)" => nnr))
+save_themed("benchmark_looptnr_with_nnr") do
+    plot_benchmark(χs, add_nnr(errors_χ, nnr_χ), βs, add_nnr(errors_β, nnr_β); χ = χ_β)
+end
+
 # The three versions of LoopTNR: unmodified, modified as described above, and with NNR
 versions(default, modified, nnr) = Dict(
     "LoopTNR (default)" => default, "LoopTNR (regularized solve)" => modified, "LoopTNR (NNR)" => nnr,
@@ -331,6 +337,9 @@ runs = [
 ]
 for (name, id, scheme) in runs, β in βs_spectra
     tensor_spectra[(name, β)] = cached_spectra(() -> spectra(scheme, β; χ = χ_spectra), "spectrum_$(id)_beta_$(β)")
+end
+save_themed("spectrum_trg") do
+    plot_spectra(["TRG"], βs_spectra, tensor_spectra; χ = χ_spectra)
 end
 save_themed("spectrum_looptnr") do
     plot_spectra(["TRG", "LoopTNR"], βs_spectra, tensor_spectra; χ = χ_spectra)
