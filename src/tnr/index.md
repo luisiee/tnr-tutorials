@@ -77,8 +77,8 @@ error_vs_β(TRG; χ = 24)
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/benchmark_trg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/benchmark_trg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" width="80%">
+<img class="docs-light-only" src="../figures/tnr/benchmark_trg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_trg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -90,8 +90,8 @@ We start from the same tensor network representation of the partition function:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/partition_function123_light.svg" alt="partition_function123" width="80%">
-<img class="docs-dark-only" src="../figures/trg/partition_function123.svg" alt="partition_function123" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function123_light.svg" alt="partition_function123" style="width: 1287px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/partition_function123.svg" alt="partition_function123" style="width: 1287px; max-width: 80%;">
 </div>
 ```
 
@@ -99,8 +99,8 @@ The general form of a BTRG network is:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_weights_light.svg" alt="btrg_weights" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_weights.svg" alt="btrg_weights" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_weights_light.svg" alt="btrg_weights" style="width: 362px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_weights.svg" alt="btrg_weights" style="width: 362px; max-width: 80%;">
 </div>
 ```
 
@@ -112,8 +112,8 @@ Similar to TRG, we first perform a truncated SVD of the tensors $T$ on the verti
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_svd_weights_light.svg" alt="btrg_svd_weights" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_svd_weights.svg" alt="btrg_svd_weights" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_svd_weights_light.svg" alt="btrg_svd_weights" style="width: 849px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_svd_weights.svg" alt="btrg_svd_weights" style="width: 849px; max-width: 80%;">
 </div>
 ```
 
@@ -121,8 +121,8 @@ Here, $k$ is a hyperparameter representing the difference between BTRG and TRG. 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_svd12_light.svg" alt="btrg_svd12" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_svd12.svg" alt="btrg_svd12" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_svd12_light.svg" alt="btrg_svd12" style="width: 901px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_svd12.svg" alt="btrg_svd12" style="width: 901px; max-width: 80%;">
 </div>
 ```
 
@@ -132,8 +132,8 @@ The coarse grained tensors $T'$ are obtained by contracting plaquettes of eight 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_step_light.svg" alt="btrg_step" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_step.svg" alt="btrg_step" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_step_light.svg" alt="btrg_step" style="width: 947px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_step.svg" alt="btrg_step" style="width: 947px; max-width: 80%;">
 </div>
 ```
 
@@ -141,8 +141,8 @@ where:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_abcd_to_t_light.svg" alt="btrg_abcd_to_t" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_abcd_to_t.svg" alt="btrg_abcd_to_t" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_abcd_to_t_light.svg" alt="btrg_abcd_to_t" style="width: 407px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_abcd_to_t.svg" alt="btrg_abcd_to_t" style="width: 407px; max-width: 80%;">
 </div>
 ```
 
@@ -150,8 +150,8 @@ The new bond tensors $S_1', S_2'$ are now no longer trivial. The resulting tenso
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/btrg_1x1_light.svg" alt="btrg_1x1" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/btrg_1x1.svg" alt="btrg_1x1" width="80%">
+<img class="docs-light-only" src="../figures/tnr/btrg_1x1_light.svg" alt="btrg_1x1" style="width: 473px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/btrg_1x1.svg" alt="btrg_1x1" style="width: 473px; max-width: 80%;">
 </div>
 ```
 
@@ -168,8 +168,8 @@ error_vs_β(BTRG; χ = 24)
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/benchmark_btrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/benchmark_btrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" width="80%">
+<img class="docs-light-only" src="../figures/tnr/benchmark_btrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_btrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG and BTRG" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -183,8 +183,8 @@ Instead of performing a truncated SVD on a single tensor $T$, we combine two of 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_define_m_light.svg" alt="hotrg_define_m" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_define_m.svg" alt="hotrg_define_m" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_define_m_light.svg" alt="hotrg_define_m" style="width: 362px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_define_m.svg" alt="hotrg_define_m" style="width: 362px; max-width: 80%;">
 </div>
 ```
 
@@ -192,8 +192,8 @@ The next step is to insert a projection $U_xU_x^\dagger$ on the bonds between tw
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_truncation_light.svg" alt="hotrg_truncation" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_truncation.svg" alt="hotrg_truncation" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_truncation_light.svg" alt="hotrg_truncation" style="width: 722px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_truncation.svg" alt="hotrg_truncation" style="width: 722px; max-width: 80%;">
 </div>
 ```
 
@@ -201,8 +201,8 @@ To obtain the truncated singular vectors that make up the isometry $U_x$, one co
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_isometries_light.svg" alt="hotrg_isometries" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_isometries.svg" alt="hotrg_isometries" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_isometries_light.svg" alt="hotrg_isometries" style="width: 1190px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_isometries.svg" alt="hotrg_isometries" style="width: 1190px; max-width: 80%;">
 </div>
 ```
 
@@ -210,8 +210,8 @@ The isometry $U_x$ is built from either $U$ or $V$, whichever has the smallest s
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_contract_vertical_light.svg" alt="hotrg_contract_vertical" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_contract_vertical.svg" alt="hotrg_contract_vertical" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_contract_vertical_light.svg" alt="hotrg_contract_vertical" style="width: 559px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_contract_vertical.svg" alt="hotrg_contract_vertical" style="width: 559px; max-width: 80%;">
 </div>
 ```
 
@@ -219,8 +219,8 @@ The full vertical step is:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_step_vertical_light.svg" alt="hotrg_step_vertical" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_step_vertical.svg" alt="hotrg_step_vertical" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_step_vertical_light.svg" alt="hotrg_step_vertical" style="width: 1038px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_step_vertical.svg" alt="hotrg_step_vertical" style="width: 1038px; max-width: 80%;">
 </div>
 ```
 
@@ -230,8 +230,8 @@ We repeat this procedure by combining two tensors in the horizontal direction:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_contract_horizontal_light.svg" alt="hotrg_contract_horizontal" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_contract_horizontal.svg" alt="hotrg_contract_horizontal" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_contract_horizontal_light.svg" alt="hotrg_contract_horizontal" style="width: 477px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_contract_horizontal.svg" alt="hotrg_contract_horizontal" style="width: 477px; max-width: 80%;">
 </div>
 ```
 
@@ -239,8 +239,8 @@ The final tensor network:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/hotrg_step_horizontal_light.svg" alt="hotrg_step_horizontal" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/hotrg_step_horizontal.svg" alt="hotrg_step_horizontal" width="80%">
+<img class="docs-light-only" src="../figures/tnr/hotrg_step_horizontal_light.svg" alt="hotrg_step_horizontal" style="width: 892px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/hotrg_step_horizontal.svg" alt="hotrg_step_horizontal" style="width: 892px; max-width: 80%;">
 </div>
 ```
 
@@ -257,8 +257,8 @@ error_vs_β(HOTRG; χ = 24)
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/benchmark_hotrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/benchmark_hotrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" width="80%">
+<img class="docs-light-only" src="../figures/tnr/benchmark_hotrg_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_hotrg.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG and HOTRG" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -268,8 +268,8 @@ A class of unphysical fixed point tensors of TRG are the so called **corner doub
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/cdl_tensor_light.svg" alt="cdl_tensor" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/cdl_tensor.svg" alt="cdl_tensor" width="80%">
+<img class="docs-light-only" src="../figures/tnr/cdl_tensor_light.svg" alt="cdl_tensor" style="width: 389px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/cdl_tensor.svg" alt="cdl_tensor" style="width: 389px; max-width: 80%;">
 </div>
 ```
 
@@ -277,8 +277,8 @@ As the figure below makes clear, the short distance information in the red loops
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/cdl_trg_light.svg" alt="cdl_trg" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/cdl_trg.svg" alt="cdl_trg" width="80%">
+<img class="docs-light-only" src="../figures/tnr/cdl_trg_light.svg" alt="cdl_trg" style="width: 984px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/cdl_trg.svg" alt="cdl_trg" style="width: 984px; max-width: 80%;">
 </div>
 ```
 
@@ -310,8 +310,8 @@ spectra(TRG, 0.46) # symmetry broken phase, expect 2 nonzero s
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/spectrum_trg_light.svg" alt="spectrum_trg" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/spectrum_trg.svg" alt="spectrum_trg" width="80%">
+<img class="docs-light-only" src="../figures/tnr/spectrum_trg_light.svg" alt="spectrum_trg" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/spectrum_trg.svg" alt="spectrum_trg" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -321,8 +321,8 @@ Arguably, the gold standard TNR method is LoopTNR, which scales as $\mathcal{O}(
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_unitcell_light.svg" alt="looptnr_unitcell" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_unitcell.svg" alt="looptnr_unitcell" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_unitcell_light.svg" alt="looptnr_unitcell" style="width: 226px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_unitcell.svg" alt="looptnr_unitcell" style="width: 226px; max-width: 80%;">
 </div>
 ```
 
@@ -339,8 +339,8 @@ To combat spurious entanglement degrees of freedom, LoopTNR implements an **enta
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_filtering_light.svg" alt="looptnr_filtering" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_filtering.svg" alt="looptnr_filtering" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_filtering_light.svg" alt="looptnr_filtering" style="width: 351px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_filtering.svg" alt="looptnr_filtering" style="width: 351px; max-width: 80%;">
 </div>
 ```
 
@@ -348,8 +348,8 @@ For example, the filtering algorithm gets rid of the red loops in the CDL networ
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_filter_cdl_light.svg" alt="looptnr_filter_cdl" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_filter_cdl.svg" alt="looptnr_filter_cdl" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_filter_cdl_light.svg" alt="looptnr_filter_cdl" style="width: 675px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_filter_cdl.svg" alt="looptnr_filter_cdl" style="width: 675px; max-width: 80%;">
 </div>
 ```
 
@@ -359,8 +359,8 @@ In the second step, the unit cell is approximated by an octagon of three-leg ten
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_cost_light.svg" alt="looptnr_cost" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_cost.svg" alt="looptnr_cost" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_cost_light.svg" alt="looptnr_cost" style="width: 758px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_cost.svg" alt="looptnr_cost" style="width: 758px; max-width: 80%;">
 </div>
 ```
 
@@ -374,8 +374,8 @@ or we have reached 20 iterations. The coarse grained lattice is obtained as foll
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_step_light.svg" alt="looptnr_step" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_step.svg" alt="looptnr_step" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_step_light.svg" alt="looptnr_step" style="width: 857px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_step.svg" alt="looptnr_step" style="width: 857px; max-width: 80%;">
 </div>
 ```
 
@@ -383,8 +383,8 @@ where:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/looptnr_recombine_light.svg" alt="looptnr_recombine" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/looptnr_recombine.svg" alt="looptnr_recombine" width="80%">
+<img class="docs-light-only" src="../figures/tnr/looptnr_recombine_light.svg" alt="looptnr_recombine" style="width: 735px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/looptnr_recombine.svg" alt="looptnr_recombine" style="width: 735px; max-width: 80%;">
 </div>
 ```
 
@@ -408,8 +408,8 @@ error_vs_β(LoopTNR; χ = 24, params = (loop_params,))
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" width="80%">
+<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG and LoopTNR" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -422,8 +422,8 @@ spectra(LoopTNR, 0.46) # symmetry broken phase, expect 2 nonzero s
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/spectrum_looptnr_light.svg" alt="spectrum_looptnr" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/spectrum_looptnr.svg" alt="spectrum_looptnr" width="80%">
+<img class="docs-light-only" src="../figures/tnr/spectrum_looptnr_light.svg" alt="spectrum_looptnr" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/spectrum_looptnr.svg" alt="spectrum_looptnr" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 
@@ -450,8 +450,8 @@ error_vs_β(LoopTNR; χ = 24, params = (nnr,))
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_with_nnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" width="80%">
-<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr_with_nnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" width="80%">
+<img class="docs-light-only" src="../figures/tnr/benchmark_looptnr_with_nnr_light.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" style="width: 1000px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/tnr/benchmark_looptnr_with_nnr.svg" alt="Relative error of the free energy against the bond dimension χ at βc (left) and against the inverse temperature β at χ = 24 (right), for TRG, BTRG, HOTRG, LoopTNR and LoopTNR with NNR" style="width: 1000px; max-width: 80%;">
 </div>
 ```
 

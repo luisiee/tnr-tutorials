@@ -33,8 +33,8 @@ W_{\sigma \sigma'} = \bra{\sigma}W\ket{\sigma'} = \begin{pmatrix} \mathrm{e}^{\b
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/boltzmann_light.svg" alt="boltzmann.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/boltzmann.svg" alt="boltzmann.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/boltzmann_light.svg" alt="boltzmann.svg" style="width: 171px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/boltzmann.svg" alt="boltzmann.svg" style="width: 171px; max-width: 80%;">
 </div>
 ```
 
@@ -42,8 +42,8 @@ Here, the first matrix index corresponds to $\ket{\sigma = +1}$ and the second i
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/partition_function1_light.svg" alt="partition_function1.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/partition_function1.svg" alt="partition_function1.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function1_light.svg" alt="partition_function1.svg" style="width: 307px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/partition_function1.svg" alt="partition_function1.svg" style="width: 307px; max-width: 80%;">
 </div>
 ```
 
@@ -59,8 +59,8 @@ This is called a **character expansion**. The resulting tensor network is:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/partition_function12_light.svg" alt="partition_function12.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/partition_function12.svg" alt="partition_function12.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function12_light.svg" alt="partition_function12.svg" style="width: 797px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/partition_function12.svg" alt="partition_function12.svg" style="width: 797px; max-width: 80%;">
 </div>
 ```
 
@@ -78,8 +78,8 @@ T_{ldur} = \sum_\sigma M_{l \sigma}^\mathrm{T} M_{d \sigma}^\mathrm{T} M_{\sigma
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/four_m_to_t_light.svg" alt="four_m_to_t.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/four_m_to_t.svg" alt="four_m_to_t.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/four_m_to_t_light.svg" alt="four_m_to_t.svg" style="width: 355px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/four_m_to_t.svg" alt="four_m_to_t.svg" style="width: 355px; max-width: 80%;">
 </div>
 ```
 
@@ -87,20 +87,13 @@ The resulting tensor network is made out of tensors $T^{(x)}$ situated at the ve
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/partition_function123_light.svg" alt="partition_function123.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/partition_function123.svg" alt="partition_function123.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/partition_function123_light.svg" alt="partition_function123.svg" style="width: 1287px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/partition_function123.svg" alt="partition_function123.svg" style="width: 1287px; max-width: 80%;">
 </div>
 ```
 
 !!! note "Legs convention"
     We employ the same convention as in TNRKit where legs are ordered as follows: left ($l$), down ($d$), up ($u$), right ($r$). In practice, $T$ is defined as a `TensorMap` from $\mathbb{C}_u \otimes \mathbb{C}_r \rightarrow \mathbb{C}_l \otimes \mathbb{C}_d$.
-
-```@raw html
-<div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/tensor_t_light.svg" alt="tensor_t.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/tensor_t.svg" alt="tensor_t.svg" width="80%">
-</div>
-```
 
 The character expansion is essentially a change of basis to a more obvious one; The partition function is now expressed in the basis of irreducible representations (irreps) labeled by the charge $q$. Moreover, the symmetry of the model is manifest as the tensor $T$ (viewed as a matrix) is **block-diagonal**. This is explained [here](@ref trg-character-expansion). For the Ising model, the $\mathbb{Z}_2$ symmetry ensures that $T_{ldur} \sim \delta_{(l + d + u + r)\mod 2, 0}$.
 
@@ -144,8 +137,8 @@ In general, there exists no closed-form solution of the partition function (the 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/1x1_light.svg" alt="1x1.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/1x1.svg" alt="1x1.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/1x1_light.svg" alt="1x1.svg" style="width: 433px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/1x1.svg" alt="1x1.svg" style="width: 433px; max-width: 80%;">
 </div>
 ```
 
@@ -161,8 +154,8 @@ The tensors $T$ are split into pairs of three-leg tensors via an SVD. Note that 
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/svd_split_light.svg" alt="svd_split.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/svd_split.svg" alt="svd_split.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/svd_split_light.svg" alt="svd_split.svg" style="width: 769px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/svd_split.svg" alt="svd_split.svg" style="width: 769px; max-width: 80%;">
 </div>
 ```
 
@@ -177,8 +170,8 @@ This is shown in the Figure below:
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/svd12_light.svg" alt="svd12.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/svd12.svg" alt="svd12.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/svd12_light.svg" alt="svd12.svg" style="width: 855px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/svd12.svg" alt="svd12.svg" style="width: 855px; max-width: 80%;">
 </div>
 ```
 
@@ -193,8 +186,8 @@ After performing the truncated SVDs, one can recognize plaquettes of four tensor
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/trg_step_light.svg" alt="trg_step.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/trg_step.svg" alt="trg_step.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/trg_step_light.svg" alt="trg_step.svg" style="width: 841px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/trg_step.svg" alt="trg_step.svg" style="width: 841px; max-width: 80%;">
 </div>
 ```
 
@@ -206,8 +199,8 @@ T'_{ldur} = \sum_{\alpha \beta \gamma \delta} D_{d \alpha \delta} B_{l \beta \al
 
 ```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="../figures/trg/abcd_to_t_light.svg" alt="abcd_to_t.svg" width="80%">
-<img class="docs-dark-only" src="../figures/trg/abcd_to_t.svg" alt="abcd_to_t.svg" width="80%">
+<img class="docs-light-only" src="../figures/trg/abcd_to_t_light.svg" alt="abcd_to_t.svg" style="width: 377px; max-width: 80%;">
+<img class="docs-dark-only" src="../figures/trg/abcd_to_t.svg" alt="abcd_to_t.svg" style="width: 377px; max-width: 80%;">
 </div>
 ```
 

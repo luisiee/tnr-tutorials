@@ -1,14 +1,33 @@
 using JSON
 
 
-function dual_images(src)
+# Pixels per point for the Typst figures: the same for all of them, so that tensors and labels have the
+# same size in every figure. At 1.6 the labels are about as large as the text of the docs.
+const FIGURE_SCALE = 1.6
+
+# Width in pixels at which an SVG file is shown. Typst writes its sizes in pt, Makie in pixels.
+function figure_width(file)
+    m = match(r"<svg[^>]*?\swidth=\"([\d.]+)(\w*)\"", read(file, String))
+    m === nothing && error("no width found in $file")
+    width = parse(Float64, m[1])
+    return round(Int, m[2] == "pt" ? FIGURE_SCALE * width : width)
+end
+
+"""
+    dual_images(src, dir)
+
+Replace every figure by its dark and light version. `dir` is the folder of the notebook, which the
+paths of the figures are relative to. Figures wider than 80% of the page are scaled down.
+"""
+function dual_images(src, dir)
     pat = r"^!\[([^\]]*)\]\(([^)]*figures/[^)]+)\.svg\)[ \t]*$"m
     return replace(src, pat => function (m)
         alt, base = match(pat, m).captures
+        style = "width: $(figure_width(joinpath(dir, base * ".svg")))px; max-width: 80%;"
         return """```@raw html
 <div style="text-align: center;">
-<img class="docs-light-only" src="$(base)_light.svg" alt="$(alt)" width="80%">
-<img class="docs-dark-only" src="$(base).svg" alt="$(alt)" width="80%">
+<img class="docs-light-only" src="$(base)_light.svg" alt="$(alt)" style="$(style)">
+<img class="docs-dark-only" src="$(base).svg" alt="$(alt)" style="$(style)">
 </div>
 ```"""
     end)
@@ -55,7 +74,7 @@ function nb_to_md(nbfile, mdfile; label = "tutorial")
             src = rstrip(join(cell["source"]))
             isempty(src) && continue
             if cell["cell_type"] == "markdown"
-                println(io, display_math(dual_images(src)), "\n")
+                println(io, display_math(dual_images(src, dirname(nbfile))), "\n")
             elseif cell["cell_type"] == "code"
                 println(io, code_block(src, label), "\n")
             end
