@@ -67,6 +67,26 @@ function error_vs_β(scheme, βs; χ = 24, log2_sites = 40, params = (), kwargs.
 end
 
 # ---------------------------------------------------------------------------------------------
+# Singular values of the coarse-grained tensor
+# ---------------------------------------------------------------------------------------------
+
+coarse_tensor(scheme) = scheme.T
+coarse_tensor(scheme::LoopTNR) = scheme.TA # LoopTNR has two tensors, TA and TB
+
+# Normalize the tensor as usual, then return its singular values divided by the largest one
+function spectrum!(scheme)
+    TNRKit.finalize!(scheme)
+    s = sort(collect(svd_vals(coarse_tensor(scheme))); rev = true)
+    return s ./ first(s)
+end
+
+# The singular values at every step, starting with the initial tensor (step 0)
+function spectra(scheme, β; χ = 24, steps = 24)
+    finalizer = Finalizer(spectrum!, Vector{Float64})
+    return run!(scheme(classical_ising(β)), truncrank(χ), maxiter(steps), finalizer; verbosity = 0)
+end
+
+# ---------------------------------------------------------------------------------------------
 # Data storage
 # ---------------------------------------------------------------------------------------------
 
@@ -95,6 +115,25 @@ function cached(compute, name, xs; xname = "chi", column = "error")
         flush(stderr) # stderr is buffered when redirected to a file
     end
     return [parse(Float64, last(split(rows[x], ','))) for x in xs]
+end
+
+# The `n` largest singular values at every step (`spectra`), stored in DATA_DIR/<name>.csv with one
+# line per step. Missing values are stored as 0. Delete the file after changing the settings.
+function cached_spectra(compute, name; n = 50)
+    file = joinpath(DATA_DIR, "$(name).csv")
+    if !isfile(file)
+        # `invokelatest`: compile the scheme only when it has to run, not to read a stored file
+        t = @elapsed data = Base.invokelatest(compute)::Vector{Vector{Float64}}
+        lines = map(enumerate(data)) do (i, s)
+            join([i - 1; [get(s, k, 0.0) for k in 1:n]], ",")
+        end
+        mkpath(DATA_DIR)
+        write(file * ".tmp", join([join(["step"; ["s$k" for k in 1:n]], ","); lines], "\n") * "\n")
+        mv(file * ".tmp", file; force = true)
+        @info "$(name).csv: computed in $(round(t; digits = 1)) s"
+        flush(stderr)
+    end
+    return [parse.(Float64, split(line, ',')[2:end]) for line in readlines(file)[2:end]]
 end
 
 # ---------------------------------------------------------------------------------------------
@@ -194,6 +233,34 @@ function plot_benchmark(χs, errors_χ, βs, errors_β; χ)
     return fig
 end
 
+# Singular values at every step, one panel per β. `spectra[(name, β)]` holds the values of one run;
+# the `n` largest are drawn, in the same colour for all lines of a scheme. The y axis starts at
+# `ymin`: smaller values run off the panel. χ is only used in the titles.
+function plot_spectra(names, βs, spectra; χ, n = 20, ymin = 1.0e-3, colors = scheme_colors)
+    fg = Makie.theme(:textcolor)[]
+    fig = Figure(size = (1000, 410))
+    for (j, β) in enumerate(βs)
+        ax = Axis(
+            fig[1, j]; xlabel = "RG step", title = L"\beta = %$β,\; \chi = %$χ",
+            ylabel = j == 1 ? "singular value / largest" : "", yscale = log10,
+            yticks = (10.0 .^ (-3:0), [L"10^{%$k}" for k in -3:0]), limits = (nothing, (ymin, 1.5)),
+        )
+        for name in names
+            data = spectra[(name, β)]
+            for k in 1:n
+                values = [max(s[k], 1.0e-16) for s in data] # zeros don't exist on a log axis
+                scatterlines!(
+                    ax, 0:(length(data) - 1), values;
+                    color = get(colors, name, fg), markersize = 6, linewidth = 1,
+                    label = k == 1 ? name : nothing, # one legend entry per scheme
+                )
+            end
+        end
+    end
+    Legend(fig[0, 1:length(βs)], content(fig[1, 1]); orientation = :horizontal, framevisible = false)
+    return fig
+end
+
 # ---------------------------------------------------------------------------------------------
 # Figures: one benchmark figure per section, each adding its scheme
 # ---------------------------------------------------------------------------------------------
@@ -250,3 +317,26 @@ versions(default, modified, nnr) = Dict(
 versions_χ = versions(sweep_χ("looptnr_default", LoopTNR), errors_χ["LoopTNR"], nnr_χ)
 versions_β = versions(sweep_β("looptnr_default", LoopTNR), errors_β["LoopTNR"], nnr_β)
 save_themed(() -> plot_benchmark(χs, versions_χ, βs, versions_β; χ = χ_β), "compare_looptnr")
+
+# Singular values of the tensor at every step, above (left) and below (right) the critical
+# temperature. The LoopTNR data was computed with the modified TNRKit described above. With the
+# unmodified version (`spectrum_looptnr_default` files) the values don't collapse at χ = 24: the
+# linear solve fills the superfluous states with noise.
+βs_spectra = [0.42, 0.46]
+χ_spectra = 24
+tensor_spectra = Dict{Tuple{String, Float64}, Vector{Vector{Float64}}}()
+runs = [
+    ("TRG", "trg", TRG), ("LoopTNR", "looptnr", LoopTNR),
+    ("LoopTNR (default)", "looptnr_default", LoopTNR),
+]
+for (name, id, scheme) in runs, β in βs_spectra
+    tensor_spectra[(name, β)] = cached_spectra(() -> spectra(scheme, β; χ = χ_spectra), "spectrum_$(id)_beta_$(β)")
+end
+save_themed("spectrum_looptnr") do
+    plot_spectra(["TRG", "LoopTNR"], βs_spectra, tensor_spectra; χ = χ_spectra)
+end
+# In red here, because the text colour is taken by TRG
+default_colors = merge(scheme_colors, Dict("LoopTNR (default)" => julia_colors[4]))
+save_themed("spectrum_looptnr_default") do
+    plot_spectra(["TRG", "LoopTNR (default)"], βs_spectra, tensor_spectra; χ = χ_spectra, colors = default_colors)
+end
