@@ -1,6 +1,6 @@
 # [Exploring the TNR Zoo: More Sophisticated TNR Algorithms](@id tnr)
 
-In the [last tutorial](@ref trg), we introduced the Levin-Nave TRG scheme for coarse graining partition functions. Although it is quite accurate for how simple it is, there are a lot of shortcomings. We list two of them: 
+In the [last tutorial](@ref trg), we introduced the Levin-Nave TRG scheme for coarse graining partition functions. Although it is quite accurate for how simple it is, there are two major shortcomings: 
 
 1. A first problem is that the SVD is performed for a single tensor $T$, which is the optimal approximation of $T$, but not of the whole network. Moreover, TRG works with one tensor $T$ and **does not take the environment into account**.
 
@@ -8,7 +8,7 @@ In the [last tutorial](@ref trg), we introduced the Levin-Nave TRG scheme for co
 
 To tackle the first problem, a number of **TRG methods** were created with greater accuracy than TRG. However, these schemes still suffer from the second point raised. We discuss [**bond-weighted TRG (BTRG)**](@ref tnr-btrg) - which retains some singular values on the network bonds, and [**higher order TRG (HOTRG)**](@ref tnr-hotrg) - which combines two neighboring tensors into one.
 
-The second problem is addressed by so called **TNR methods**, which actively remove spurious local entanglement structures through entanglement filtering or full environment truncation. We explore the current state-of-the-art algorithm: [**LoopTNR**](@ref tnr-looptnr).
+The second problem is addressed by so called **TNR methods**, which actively remove spurious local entanglement structures. It achieves this through entanglement filtering or full environment truncation. We explore the current state-of-the-art algorithm: [**LoopTNR**](@ref tnr-looptnr).
 
 ```julia
 using TNRKit
@@ -17,7 +17,7 @@ using TensorKit
 
 ## Setting Up a Benchmark
 
-To compare the different schemes, we consider the paradigmatic **2D classical Ising model**. This model is advantageous in the fact that it has an [exact solution](https://en.wikipedia.org/wiki/Square_lattice_Ising_model#Exact_solution) for the free energy $f$. As a benchmark, we compute the relative error $|f - f_\mathrm{exact}| / |f_\mathrm{exact}|$ for different bond dimensions $\chi$ and inverse temperatures $\beta$.
+To compare the different schemes, we consider the paradigmatic **2D classical Ising model**. This model is advantageous in the fact that it has an [exact solution](https://en.wikipedia.org/wiki/Ising_model#:~:text=Onsager%27s%20exact%20solution) for the free energy $f$. As a benchmark, we compute the relative error $|f - f_\mathrm{exact}| / |f_\mathrm{exact}|$ for different bond dimensions $\chi$ and inverse temperatures $\beta$.
 
 ```julia
 # exact free energy per site of the 2D Ising model (Onsager):
@@ -84,7 +84,7 @@ error_vs_β(TRG; χ = 24)
 
 ## [BTRG](@id tnr-btrg)
 
-In BTRG, we generalize TRG by introducing bond weights that live on the edges of the tensor network. The result is a more accurate TRG method with the same computational cost of $\mathcal{O}(\chi^6)$.
+In BTRG [adachi2022](@cite), we generalize TRG by introducing bond weights that live on the edges of the tensor network. The result is a more accurate TRG method with the same computational cost of $\mathcal{O}(\chi^6)$.
 
 We start from the same tensor network representation of the partition function:
 
@@ -155,7 +155,7 @@ The new bond tensors $S_1', S_2'$ are now no longer trivial. The resulting tenso
 </div>
 ```
 
-Interestingly, the **optimal hyperparameter** for which the free energy error is the lowest is $k = -1/2$. This can partly be understood by demanding that the partition function does not scale with the spectrum of singular values: $Z \sim s^0$.
+Interestingly, the **optimal hyperparameter** for which the free energy error is the lowest is $k = -1/2$ [adachi2022](@cite). This can partly be understood by demanding that the partition function does not scale with the spectrum of singular values: $Z \sim s^0$.
 
 **Comparison**
 
@@ -175,7 +175,7 @@ error_vs_β(BTRG; χ = 24)
 
 ## [HOTRG](@id tnr-hotrg)
 
-HOTRG generalizes the idea of TRG in a different way. Instead of splitting each tensor into two and combining four of them, HOTRG merges two neighboring tensors into one. First in one lattice direction, and then in the other. By taking two tensors into account, the method outperforms TRG. However, it comes at an increased computational cost of $\mathcal{O}(\chi^7)$.
+HOTRG [xie2012](@cite) generalizes the idea of TRG in a different way. Instead of splitting each tensor into two and combining four of them, HOTRG merges two neighboring tensors into one. First in one lattice direction, and then in the other. By taking two tensors into account, the method outperforms TRG. However, it comes at an increased computational cost of $\mathcal{O}(\chi^7)$.
 
 **Vertical step**
 
@@ -264,7 +264,7 @@ error_vs_β(HOTRG; χ = 24)
 
 ## [Internal Correlations](@id tnr-internal-correlations)
 
-A class of unphysical fixed point tensors of TRG are the so called **corner double line (CDL) tensors**. Their structure is the following:
+A class of unphysical fixed point tensors of TRG are the so called **corner double line (CDL) tensors** [gu2009](@cite). Their structure is the following:
 
 ```@raw html
 <div style="text-align: center;">
@@ -317,7 +317,7 @@ spectra(TRG, 0.46) # symmetry broken phase, expect 2 nonzero s
 
 ## [LoopTNR](@id tnr-looptnr)
 
-Arguably, the gold standard TNR method is LoopTNR, which scales as $\mathcal{O}(\chi^6)$ just like TRG but with a much larger prefactor. As opposed to TRG, LoopTNR works with a $2 \times 2$ unit cell:
+Arguably, the gold standard TNR method is LoopTNR [yang2017](@cite), which scales as $\mathcal{O}(\chi^6)$ just like TRG but with a much larger prefactor. As opposed to TRG, LoopTNR works with a $2 \times 2$ unit cell:
 
 ```@raw html
 <div style="text-align: center;">
@@ -429,7 +429,7 @@ spectra(LoopTNR, 0.46) # symmetry broken phase, expect 2 nonzero s
 
 **Nuclear norm regularization**
 
-An alternative to entanglement filtering is **nuclear norm regularization (NNR)** [(Homma et al., 2024)](https://doi.org/10.1103/PhysRevResearch.6.043102). Instead of removing internal correlations beforehand, we add a penalty to the cost function:
+An alternative to entanglement filtering is **nuclear norm regularization (NNR)** [homma2024a](@cite). Instead of removing internal correlations beforehand, we add a penalty to the cost function:
 
 ```math
 \mathcal{L}(\{S_i\}) + \xi \sum_i ||S_i||_*
@@ -472,8 +472,8 @@ Which scheme to use depends on the specific problem at hand. For the 2D classica
 - **LoopTNR** is the best choice for higher accuracy. It is the only scheme of the four that we discussed which reproduces the correct fixed points of gapped phases.
 
 In this tutorial, we only scratched the surface of the algorithms that TNRKit has to offer. Other TNR algorithms are: 
-- **Anisotropic TRG (ATRG)**, which is particularly cheap and can be used in any dimension.
-- The **corner transfer matrix (CTM) family**, which extends to non-square lattices.
-- **Symmetric LoopTNR (SLoopTNR)**, which enforces the lattice symmetries in LoopTNR. Actually, this version could be used for our isotropic Ising model.
+- **Anisotropic TRG (ATRG)** [adachi2020](@cite), which is particularly cheap and can be used in any dimension.
+- The **corner transfer matrix (CTM) family** [baxter1981, nishino1996](@cite), which extends to non-square lattices.
+- **Symmetric LoopTNR (SLoopTNR)** [yang2017](@cite), which enforces the lattice symmetries in LoopTNR. Actually, this version could be used for our isotropic Ising model.
 - ...
 
