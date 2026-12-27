@@ -149,9 +149,11 @@ function tutorial_theme(dark::Bool)
         Theme(
             backgroundcolor = :transparent,
             textcolor = fg,
+            fontsize = 20, # large, because the docs show the 1000 px wide figures scaled down
             palette = (color = julia_colors,),
             Axis = (
                 backgroundcolor = :transparent,
+                xlabelsize = 24, ylabelsize = 24, titlesize = 22,
                 xgridcolor = (fg, 0.15), ygridcolor = (fg, 0.15),
                 xminorgridcolor = (fg, 0.05), yminorgridcolor = (fg, 0.05),
                 leftspinecolor = fg, rightspinecolor = fg,
@@ -215,7 +217,7 @@ end
 
 # Benchmark figure, side by side: error vs χ at βc (left) and error vs β at bond dimension χ (right)
 function plot_benchmark(χs, errors_χ, βs, errors_β; χ)
-    fig = Figure(size = (1000, 410))
+    fig = Figure(size = (1000, 480))
     ylabel = "relative error of the free energy"
     ax_χ = Axis(
         fig[1, 1]; xlabel = L"\chi", ylabel, xticks = χs, title = L"\beta = \beta_c",
@@ -238,7 +240,7 @@ end
 # `ymin`: smaller values run off the panel. χ is only used in the titles.
 function plot_spectra(names, βs, spectra; χ, n = 20, ymin = 1.0e-3, colors = scheme_colors)
     fg = Makie.theme(:textcolor)[]
-    fig = Figure(size = (1000, 410))
+    fig = Figure(size = (1000, 480))
     for (j, β) in enumerate(βs)
         ax = Axis(
             fig[1, j]; xlabel = "RG step", title = L"\beta = %$β,\; \chi = %$χ",

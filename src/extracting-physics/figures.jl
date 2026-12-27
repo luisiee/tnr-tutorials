@@ -79,9 +79,11 @@ function tutorial_theme(dark::Bool)
         Theme(
             backgroundcolor = :transparent,
             textcolor = fg,
+            fontsize = 20, # large, because the docs show the 1000 px wide figures scaled down
             palette = (color = julia_colors,),
             Axis = (
                 backgroundcolor = :transparent,
+                xlabelsize = 24, ylabelsize = 24, titlesize = 22,
                 xgridcolor = (fg, 0.15), ygridcolor = (fg, 0.15),
                 leftspinecolor = fg, rightspinecolor = fg,
                 bottomspinecolor = fg, topspinecolor = fg,
@@ -118,7 +120,7 @@ const exact_odd = [(1 / 8, L"1/8"), (9 / 8, L"9/8"), (17 / 8, L"17/8")]
 # One panel per scheme, `flows` = [name => scaling dimensions at every step]. Dashed lines: exact.
 function plot_stability(flows; χ, ymax = 2.5)
     fg = Makie.theme(:textcolor)[]
-    fig = Figure(size = (1000, 410))
+    fig = Figure(size = (1000, 480))
     ticks = sort([exact_even; exact_odd]; by = first)
     sectors = ((exact_even, julia_colors[1], :circle), (exact_odd, julia_colors[4], :utriangle))
     for (j, (name, flow)) in enumerate(flows)
@@ -127,6 +129,7 @@ function plot_stability(flows; χ, ymax = 2.5)
             fig[1, j]; xlabel = "RG step", title = L"\text{%$name},\; \chi = %$χ",
             ylabel = j == 1 ? L"\text{scaling dimension } \Delta" : "",
             yticks = (first.(ticks), last.(ticks)), ygridvisible = false,
+            yticklabelsize = 17, # 1 and 9/8 are close together
             limits = ((-0.5, last(steps) + 0.5), (-0.08, ymax)),
         )
         n = length(first(flow)) ÷ 2
