@@ -388,7 +388,7 @@ where:
 </div>
 ```
 
-As in TRG, the number of tensors after each iteration is halved and the lattice is rotated by 45 degrees.
+The number of tensors after each iteration is halved and the lattice is rotated by 135 degrees.
 
 **Comparison**
 
