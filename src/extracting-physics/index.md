@@ -4,7 +4,7 @@ In the previous tutorials, we coarse grained the partition function and used the
 
 We need two additional ingredients:
 
-1. **Impurity tensors.** An expectation value is the ratio of two tensor networks, where one contains extra operators. By coarse graining these impurities along with the rest of the network, we can [**measure observables**](@ref phys-measuring-observables) such as the magnetization.
+1. **Impurity tensors**. An expectation value is the ratio of two tensor networks, where one contains extra operators. By coarse graining these impurities along with the rest of the network, we can [**measure observables**](@ref phys-measuring-observables) such as the magnetization.
 
 2. **The fixed point tensor**. In a gapped phase, it tells us the ground state degeneracy, which we use to [**identify phases**](@ref phys-identifying-phases). We briefly mentioned this in the [last tutorial](@ref tnr-internal-correlations). At criticality, it contains the [**data of the conformal field theory (CFT)**](@ref phys-cft-data): the central charge, scaling dimensions and conformal spins.
 
@@ -28,7 +28,7 @@ Z = \sum_{\{ \sigma = \pm 1 \}} \prod_{(x, \hat{\mu})} \mathrm{e}^{\beta \sigma_
 where $\sigma_x$ is the spin at site $x$ and $h$ is the strength of the magnetic field. Note that the global $\mathbb{Z}_2$ symmetry is explicitly broken for nonzero $h$.
 
 !!! note "Symmetric tensors"
-    In this section, we always work with tensors without symmetry, even at zero field strength $h$. The reason for this is that impurity tensors, introduced shortly, are also asymmetric.
+    In this section, we always work with tensors without symmetry, even at zero field strength $h$. The reason for this is that impurity tensors, introduced shortly, transform non-trivially.
 
 Completely analogous to [the first tutorial](@ref trg-constructing-the-tensor-network-representation), we can translate Equation 1 into the language of tensor networks by defining:
 
