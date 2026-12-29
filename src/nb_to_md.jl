@@ -46,6 +46,15 @@ function display_math(src)
 end
 
 
+@doc raw"""
+    leading_math(src)
+
+Write inline math at the start of a paragraph as ``` ``...`` ``` instead of `$...$`: Julia's Markdown parser would
+turn it into a separate formula on its own line.
+"""
+leading_math(src) = replace(src, r"(?<=\A|\n\n)\$([^$\n]+)\$" => s"``\1``")
+
+
 """
     code_block(src, label)
 
@@ -74,7 +83,7 @@ function nb_to_md(nbfile, mdfile; label = "tutorial")
             src = rstrip(join(cell["source"]))
             isempty(src) && continue
             if cell["cell_type"] == "markdown"
-                println(io, display_math(dual_images(src, dirname(nbfile))), "\n")
+                println(io, leading_math(display_math(dual_images(src, dirname(nbfile)))), "\n")
             elseif cell["cell_type"] == "code"
                 println(io, code_block(src, label), "\n")
             end
